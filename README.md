@@ -27,10 +27,11 @@ volumes:
 ```
 
 Set the path to your media, run `docker compose up -d` and open port 8080.
-Cinerr has no login, so don't open it to the internet.
 
 The first folder in the path is the category, the second is the title:
-`movies/Title/file.mkv` or `shows/Title/Season 1/Title S01E01.mkv`. Folders named `downloads` are skipped.
+`movies/Title/file.mkv` or `shows/Title/Season 1/Title S01E01.mkv`.
+
+To leave out folders, set `SKIP_FOLDERS` to their names, such as `downloads,samples`.
 
 ## Development
 
@@ -47,7 +48,7 @@ venv/bin/python -m pytest tests
 node --test tests/*.test.js
 ```
 
-`website/build.sh` makes the website: the app with demo data. A tag such as `v2.0.0` publishes it and the Docker image.
+`website/build.sh` makes the website, which is the app with demo data.
 
 ## License
 

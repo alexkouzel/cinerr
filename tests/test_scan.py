@@ -32,7 +32,7 @@ def media(tmp_path, monkeypatch):
     monkeypatch.setattr(scan, "MEDIA", tmp_path / "media")
     monkeypatch.setattr(scan, "LIBRARY", tmp_path / "library.json")
     monkeypatch.setattr(scan.MediaInfo, "parse", parse)
-    for name in ("movies/A/a.mkv", "movies/A/a.srt", "shows/B/Season 1/B S01E01.MP4", "Downloads/a.mkv", "movies/.hidden/a.mkv"):
+    for name in ("movies/A/a.mkv", "movies/A/a.srt", "shows/B/Season 1/B S01E01.MP4", "movies/.hidden/a.mkv"):
         path = tmp_path / "media" / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text("")
@@ -66,9 +66,21 @@ def test_unknown_video_size_is_what_the_audio_leaves():
     assert scan.describe([TRACKS[0], video, TRACKS[2]])["video"] == 995000
 
 
-def test_finds_videos_but_no_downloads(media):
+def test_finds_videos(media):
     run()
     assert paths() == ["movies/A/a.mkv", "shows/B/Season 1/B S01E01.MP4"]
+
+
+def test_skips_folders_only_if_asked(media):
+    folder, _ = media
+    (folder / "Downloads").mkdir()
+    (folder / "Downloads/a.mkv").write_text("")
+    run()
+    assert "Downloads/a.mkv" in paths()
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(scan, "SKIP", {"downloads"})
+        run()
+    assert "Downloads/a.mkv" not in paths()
 
 
 def test_reads_only_new_and_changed_files(media):

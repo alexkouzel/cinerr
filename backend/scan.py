@@ -13,6 +13,7 @@ from pymediainfo import MediaInfo
 
 MEDIA = Path(os.getenv("MEDIA_DIR", "/media"))
 LIBRARY = Path(os.getenv("DATA_DIR", "/data"), "library.json")
+SKIP = {name.strip().lower() for name in os.getenv("SKIP_FOLDERS", "").split(",")}
 VIDEOS = {".avi", ".m2ts", ".m4v", ".mkv", ".mov", ".mp4", ".mpg", ".ts", ".webm", ".wmv"}
 DAY = 24 * 60 * 60
 
@@ -21,8 +22,7 @@ VERSION = 1  # change it when read() changes, to read all files again
 
 def find():
     for folder, folders, names in os.walk(MEDIA):
-        # Downloads are often linked into the library and would count twice
-        folders[:] = [f for f in folders if not f.startswith(".") and f.lower() != "downloads"]
+        folders[:] = [f for f in folders if not f.startswith(".") and f.lower() not in SKIP]
         for name in names:
             if Path(name).suffix.lower() in VIDEOS and not name.startswith("."):
                 yield Path(folder, name)
