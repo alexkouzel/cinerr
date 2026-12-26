@@ -1,7 +1,7 @@
 // Loads the files, and again after every scan
 
 import { read } from "./files.js"
-import { ago, count } from "./format.js"
+import { ago, progress } from "./format.js"
 import { $ } from "./html.js"
 import { state } from "./state.js"
 
@@ -16,7 +16,8 @@ export async function update(draw) {
       state.files = (await (await fetch("api/library")).json()).files.map(read)
       draw()
     } else if (!state.files.length) draw()
-    $("#status").textContent = scan.running ? `${scan.done.toLocaleString("en")} of ${count(scan.total, "file")}`
+    $("#status").textContent = !state.files.length ? "" // the page shows it
+      : scan.running ? progress(scan)
       : scan.error ? "Scan failed" : `Scanned ${ago(Date.now() / 1000 - scan.scanned)}`
     $("#status").title = scan.error
   } catch {
@@ -27,6 +28,7 @@ export async function update(draw) {
 }
 
 export async function start(draw) {
+  $("#start").disabled = true
   await fetch("api/scan", { method: "POST" })
   update(draw)
 }

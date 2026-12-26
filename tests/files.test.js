@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import { language, place, read, resolution } from "../frontend/scripts/files.js"
-import { ago, size, time } from "../frontend/scripts/format.js"
+import { ago, progress, size, time } from "../frontend/scripts/format.js"
 
 const track = (language, format, size) => ({ language, format, channels: 6, size })
 const file = (more) => ({ path: "movies/A/a.mkv", format: "HEVC", width: 1920, height: 800, video: 1000, audio: [], subtitles: [], ...more })
@@ -42,4 +42,12 @@ test("shows languages, sizes and times", () => {
   assert.deepEqual([5e6, 5e9, 5e10, 5e12].map(size), ["5 MB", "4.7 GB", "47 GB", "4.5 TB"])
   assert.deepEqual([90, 3700].map(time), ["1m", "1h 1m"])
   assert.deepEqual([5, 7300, 200000].map(ago), ["just now", "2 hours ago", "2 days ago"])
+})
+
+test("shows how long a scan takes", () => {
+  const show = (left) => progress({ done: 439, total: 1156, left })
+  assert.equal(show(), "439 of 1,156 files")
+  assert.equal(show(20), "439 of 1,156 files, less than a minute left")
+  assert.equal(show(300), "439 of 1,156 files, about 5 minutes left")
+  assert.equal(show(7000), "439 of 1,156 files, about 2 hours left")
 })

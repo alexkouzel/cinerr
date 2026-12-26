@@ -23,7 +23,7 @@ def media(tmp_path, monkeypatch):
     """A media folder where every file has the same tracks. Returns the folder and the files read."""
     read = []
 
-    def parse(path, output):
+    def parse(path, **options):
         read.append(path.name)
         if path.name == "broken.mkv":
             raise OSError
@@ -123,3 +123,12 @@ def test_one_scan_at_a_time():
     scanner = scan.Scanner()
     assert scanner.claim()
     assert not scanner.claim()
+
+
+def test_tells_how_long_is_left(monkeypatch):
+    scanner = scan.Scanner()
+    assert "left" not in scanner.status()
+    scanner.claim()
+    scanner.done, scanner.total, scanner.started = 10, 40, 1000
+    monkeypatch.setattr(scan.time, "time", lambda: 1020)
+    assert scanner.status()["left"] == 60

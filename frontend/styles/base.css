@@ -65,7 +65,7 @@ nav a {
 }
 nav a:hover { color: var(--text) }
 nav a.current { color: var(--text); border-color: var(--accent) }
-button:disabled { cursor: default }
+button:disabled { background: none; border-color: var(--line); color: var(--muted); cursor: default }
 button:disabled svg { animation: turn 1s linear infinite }
 @keyframes turn { to { rotate: 1turn } }
 main { padding: 48px 24px }
@@ -116,8 +116,9 @@ button.part:hover { color: var(--accent) }
 @media (max-width: 640px) {
   header > div { flex-wrap: wrap; row-gap: 0; height: auto; padding: 8px 16px 0 }
   header img { margin-right: auto }
-  nav { order: 1; flex-basis: 100%; height: 48px }
-  #status:has(+ button:not(:disabled)) { display: none }
+  nav { order: 2; flex-basis: 100%; height: 48px }
+  #status { order: 1; flex-basis: 100%; margin-top: 8px }
+  #status:empty, #status:has(+ button:not(:disabled)) { display: none }
   main { padding: 32px 16px }
   main > h2 { margin-top: 32px }
 }

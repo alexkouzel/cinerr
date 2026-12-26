@@ -16,6 +16,7 @@ LIBRARY = Path(os.getenv("DATA_DIR", "/data"), "library.json")
 SKIP = {name.strip().lower() for name in os.getenv("SKIP_FOLDERS", "").split(",")}
 VIDEOS = {".avi", ".m2ts", ".m4v", ".mkv", ".mov", ".mp4", ".mpg", ".ts", ".webm", ".wmv"}
 DAY = 24 * 60 * 60
+FILES_AT_ONCE = 4  # more would slow down a hard drive
 
 VERSION = 1  # change it when read() changes, to read all files again
 
@@ -92,7 +93,7 @@ def read(path, known):
         old = known.get(name)
         if old and file.items() <= old.items():
             return old
-        return file | describe(json.loads(MediaInfo.parse(path, output="JSON"))["media"]["track"])
+        return file | describe(json.loads(MediaInfo.parse(path, output="JSON", parse_speed=0))["media"]["track"])
     except Exception as error:
         print(f"Can't read {name}: {error!r}", file=sys.stderr)
 
@@ -100,13 +101,17 @@ def read(path, known):
 class Scanner:
     def __init__(self):
         self.running = False
-        self.done = self.total = 0
+        self.done = self.total = self.started = 0
         self.error = ""
         self.scanned = LIBRARY.stat().st_mtime if LIBRARY.exists() else 0
         self.lock = threading.Lock()
 
     def status(self):
-        return {k: getattr(self, k) for k in ("running", "done", "total", "error", "scanned")}
+        status = {k: getattr(self, k) for k in ("running", "done", "total", "error", "scanned")}
+        spent = time.time() - self.started
+        if self.running and self.done and spent > 5:  # before, it's only a guess
+            status["left"] = round(spent / self.done * (self.total - self.done))
+        return status
 
     def claim(self):
         """Only one scan at a time"""
@@ -135,10 +140,10 @@ class Scanner:
         paths = sorted(find())
         if not paths:  # keep the last list, the disk may be missing
             raise FileNotFoundError(f"No videos in {MEDIA}")
-        self.total = len(paths)
+        self.total, self.started = len(paths), time.time()
 
         files = []
-        with ThreadPoolExecutor() as pool:
+        with ThreadPoolExecutor(FILES_AT_ONCE) as pool:
             for file in pool.map(lambda p: read(p, known), paths):
                 self.done += 1
                 if file:
