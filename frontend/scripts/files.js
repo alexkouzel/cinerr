@@ -15,6 +15,7 @@ export const by = (list, key) => {
 }
 
 export function language(code) {
+  if (code === "zxx") return "No language" // the standard's code for it
   try {
     return code && code !== "und" ? names.of(code) : "Unknown"
   } catch {

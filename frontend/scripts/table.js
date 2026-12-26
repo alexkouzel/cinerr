@@ -10,8 +10,10 @@ export function table(rows, sort) {
   if (!rows.length) return `<div class="panel empty">Nothing found</div>`
   const head = (key, text) => `<button data-sort="${key}">${text}
     ${state[sort] === key ? icon(key === "size" ? "down" : "up") : ""}</button>`
-  const more = (values, n) => `${values.slice(0, n).join(", ")}${values.length > n ? ` +${values.length - n}` : ""}`
-  const most = (list, key, n) => escape(more(common(list.flatMap((f) => f[key])), n))
+  const most = (list, key, n) => {
+    const values = common(list.flatMap((f) => f[key]))
+    return `<span>${escape(values.slice(0, n).join(", "))}</span>${values.length > n ? `+${values.length - n}` : ""}`
+  }
   const largest = Math.max(...rows.map((r) => r.size))
   rows.sort((a, b) => state[sort] === "size" ? b.size - a.size : a.name.localeCompare(b.name, "en", { numeric: true }))
   return `<div class="panel table">
@@ -20,9 +22,9 @@ export function table(rows, sort) {
     ${rows.map(({ symbol, name, note, list, data, size: bytes }) => `<button class="row" ${data}>
       <span class="name">${icon(symbol)}<b>${escape(name)}</b><span class="muted">${note}</span></span>
       <span class="tags">
-        <span class="tag">${most(list, "resolution", 1)}</span><span class="tag">${most(list, "format", 1)}</span></span>
-      <span class="muted">${most(list, "audio", 2)}</span>
-      <span class="muted">${most(list, "subtitles", 2)}</span>
+        <span class="tag">${most(list, "resolution", 1)}</span><span class="most tag">${most(list, "format", 1)}</span></span>
+      <span class="most muted">${most(list, "audio", 2)}</span>
+      <span class="most muted">${most(list, "subtitles", 2)}</span>
       <span class="size">${bar(bytes / largest)}<b>${size(bytes)}</b></span></button>`).join("")}</div>`
 }
 

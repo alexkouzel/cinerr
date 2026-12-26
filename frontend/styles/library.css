@@ -55,7 +55,7 @@ select {
 .chosen { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px }
 .chosen button { height: 32px; padding: 0 8px 0 16px; background: none; border-color: var(--accent) }
 
-.table { display: grid; grid-template-columns: minmax(0, 1fr) 128px 136px 136px 184px }
+.table { display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, fit-content(192px)) 184px }
 .row {
   display: grid;
   grid-column: 1 / -1;
@@ -74,6 +74,8 @@ select {
 .row:first-child { height: 48px; border-top: 0 }
 button.row:hover { background: var(--raised); border-color: var(--line) }
 .row:focus-visible { outline-offset: -2px }
+.most { display: flex; gap: 4px; min-width: 0 }
+.most span { overflow: hidden; text-overflow: ellipsis }
 .name { display: flex; align-items: center; gap: 16px; min-width: 0 }
 .name svg { color: var(--muted) }
 .name b { overflow: hidden; font-weight: 500; text-overflow: ellipsis }
@@ -84,7 +86,7 @@ button.row:hover { background: var(--raised); border-color: var(--line) }
 .head svg { width: 12px; height: 12px }
 .head > :first-child { padding-left: 32px }
 .head > :last-child { flex-direction: row-reverse; justify-content: flex-start }
-.tags { display: flex; gap: 4px }
+.tags { display: flex; gap: 4px; min-width: 0 }
 .tag {
   padding: 4px 8px;
   background: var(--raised);
@@ -100,7 +102,7 @@ button.row:hover :is(.tag, .size i) { background: #35322e }
 .empty { padding: 48px; color: var(--muted); text-align: center }
 
 @media (max-width: 1100px) {
-  .table { grid-template-columns: minmax(0, 1fr) 128px 136px }
+  .table { grid-template-columns: minmax(0, 1fr) fit-content(192px) 136px }
   .row > :nth-child(3), .row > :nth-child(4) { display: none }
 }
 
