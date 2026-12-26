@@ -6,7 +6,7 @@ import { state, TIPS } from "../state.js"
 export function overview() {
   const { files } = state
   const all = sum(files, "size")
-  const part = (name, bytes, data) => `<button class="part" ${data}>${escape(name)}<span>${size(bytes)}</span>${bar(bytes / all)}</button>`
+  const part = (name, bytes, data) => `<button class="part" ${data}><b>${escape(name)}</b><span>${size(bytes)}</span>${bar(bytes / all)}</button>`
   const card = (name, parts) => `<div class="panel"><h3>${name}</h3>
     ${parts.sort((a, b) => b[1] - a[1]).slice(0, 4).map((p) => part(...p)).join("")}</div>`
   const values = (key) => common(files.flatMap((f) => f[key])).map((value) =>

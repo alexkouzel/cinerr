@@ -10,6 +10,7 @@ test("finds the title, season and episode", () => {
   const find = (path) => { const p = place(path); return [p.folder, p.title, p.season, p.episode, p.name] }
   assert.deepEqual(find("movies/Dune (2021)/dune.x265.mkv"), ["movies", "Dune (2021)", null, null, "dune.x265"])
   assert.deepEqual(find("movies/dune.mkv"), ["movies", "dune", null, null, "dune"])
+  assert.deepEqual(find("shows/Dark (2017) [tvdbid-1]/Dark {tmdb-2} S01E02.mkv").slice(0, 2), ["shows", "Dark (2017)"])
   assert.deepEqual(find("dune.mkv"), ["Other", "dune", null, null, "dune"])
   assert.deepEqual(find("shows/Dark/Season 1/Dark S01E02.mkv"), ["shows", "Dark", 1, 2, "Episode 2"])
   assert.deepEqual(find("shows/Dark/Dark - s01e02-e03.mkv"), ["shows", "Dark", 1, 2, "Episode 2-3"])

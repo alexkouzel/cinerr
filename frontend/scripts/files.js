@@ -29,15 +29,17 @@ export function resolution(width, height) {
   return "480p"
 }
 
+const IDS = / *[[{](tvdb|tmdb|imdb)[^\]}]*[\]}]/gi // such as [tvdbid-1234], for other apps
+
 // movies/Title/file.mkv, shows/Title/Season 1/Title S01E02.mkv or movies/file.mkv
 export function place(path) {
   const parts = path.split("/")
   const name = parts.at(-1).replace(/\.\w+$/, "")
   const folder = parts.length > 1 ? parts[0] : "Other"
-  const title = parts.length > 2 ? parts[1] : name
+  const title = (parts.length > 2 ? parts[1] : name).replace(IDS, "")
   const [, season, episode, last] = name.match(/\bS(\d+) ?E(\d+)(?:-?E(\d+))?/i) ?? name.match(/\b(\d{1,2})x(\d{2,3})\b/) ?? []
   return {
-    folder, title, id: `${folder}/${title}`,
+    folder, title, id: parts.length > 2 ? `${folder}/${parts[1]}` : path,
     season: season ? Number(season) : null,
     episode: episode ? Number(episode) : null,
     name: episode ? `Episode ${Number(episode)}${last ? `-${Number(last)}` : ""}` : name,
