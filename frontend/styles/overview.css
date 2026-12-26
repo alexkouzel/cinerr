@@ -1,4 +1,5 @@
 .numbers { display: flex; gap: 48px }
+.numbers small { color: var(--muted); font-size: 16px; font-weight: 500; line-height: 1 }
 .numbers span { display: block }
 .numbers b {
   display: block;

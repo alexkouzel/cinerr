@@ -17,6 +17,11 @@ function card(name, rows, more = `data-more="${name}"`) {
     ${hidden ? `<button class="more" ${more}>${open ? "Show less" : `Show ${hidden} more`}</button>` : ""}</div>`
 }
 
+function number(text, name) {
+  const [value, unit = ""] = text.split(" ")
+  return `<div><b>${value}<small> ${unit}</small></b><span class="muted">${name}</span></div>`
+}
+
 export function overview() {
   const { files } = state
   const all = sum(files, "size")
@@ -49,9 +54,9 @@ export function overview() {
 
   return `
     <div class="numbers">
-      <div><b>${size(all)}</b><span class="muted">on disk</span></div>
-      <div><b>${files.length.toLocaleString("en")}</b><span class="muted">files</span></div>
-      <div><b>${Math.round(sum(files, "length") / 3600).toLocaleString("en")} h</b><span class="muted">to watch</span></div>
+      ${number(size(all), "on disk")}
+      ${number(files.length.toLocaleString("en"), "files")}
+      ${number(`${Math.round(sum(files, "length") / 3600).toLocaleString("en")} h`, "to watch")}
     </div>
     ${tips && `<h2>Save space</h2><div class="panel tips">${tips}</div>`}
     <h2>What takes space</h2>
