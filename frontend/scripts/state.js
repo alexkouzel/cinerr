@@ -11,9 +11,17 @@ export const state = {
   sort: "size",
   episodes: "name", // how they are sorted
   menu: false,
+  open: [], // cards that show everything
 }
 
-export const FILTERS = { resolution: "Resolution", format: "Format", audio: "Audio", subtitles: "Subtitles" }
+export const FILTERS = {
+  resolution: "Resolution",
+  format: "Video format",
+  hdr: "HDR",
+  audio: "Audio",
+  sound: "Audio format",
+  subtitles: "Subtitles",
+}
 export const TIPS = {
   hevc: { icon: "film", name: "AVC to HEVC", text: (n) => `Convert ${count(n, "AVC video")} to HEVC` },
   extra: { icon: "layers", name: "Extra audio tracks", text: (n) => `Remove extra audio tracks from ${count(n, "file")}` },

@@ -35,6 +35,7 @@ test("extra tracks are all but the largest of each language", () => {
   assert.equal(found.extra, 10)
   assert.equal(found.opus, 50 + 150)
   assert.deepEqual(found.audio, ["English", "Russian"])
+  assert.deepEqual(found.sound, ["AC-3", "DTS", "FLAC"])
   assert.deepEqual(found.subtitles, ["None"])
 })
 

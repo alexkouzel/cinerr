@@ -40,13 +40,18 @@ for (const link of document.querySelectorAll("nav a")) link.onclick = () => {
 }
 
 $("main").onclick = (event) => {
-  const { only, value, tip, title, file, tab, sort, remove, menu } = event.target.closest("button")?.dataset ?? {}
+  const { only, value, tip, title, file, tab, sort, remove, menu, more, all } = event.target.closest("button")?.dataset ?? {}
   if (file) return open(state.files.find((f) => f.path === file))
   if (title) return go(`title/${encodeURIComponent(title)}`)
   if (tip || only) {
     Object.assign(state, noFilters(), only === "folder" ? { folder: value } : { tip: tip ?? "", filters: only ? { [only]: value } : {} })
     return go("library")
   }
+  if (all !== undefined) {
+    Object.assign(state, noFilters())
+    return go("library")
+  }
+  if (more) state.open = state.open.includes(more) ? state.open.filter((name) => name !== more) : [...state.open, more]
   if (tab === "folder") state.folder = value
   if (tab === "season") state.season = value === "" ? null : Number(value)
   if (sort) state[location.hash.startsWith("#title") ? "episodes" : "sort"] = sort
@@ -54,7 +59,7 @@ $("main").onclick = (event) => {
   else if (remove) state.filters[remove] = ""
   if (menu !== undefined) state.menu = !state.menu
   else if (state.menu && !event.target.closest(".menu")) state.menu = false
-  else if (!tab && !sort && !remove) return
+  else if (!tab && !sort && !remove && !more) return
   draw()
 }
 

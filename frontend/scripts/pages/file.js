@@ -15,7 +15,7 @@ export function open(file) {
   $("dialog").innerHTML = `
     <div class="top"><h2>${escape(file.title + place)}</h2><button class="close" data-close aria-label="Close">${icon("x")}</button>
       <p class="muted">${time(file.length)}, ${size(file.size)}</p></div>
-    ${part("Video", file.video, [file.resolution, file.format, file.hdr, rate].filter(Boolean).join(", "))}
+    ${part("Video", file.video, [file.resolution, file.format, file.hdr === "SDR" ? "" : file.hdr, rate].filter(Boolean).join(", "))}
     ${audio.join("")}
     <dl class="facts"><dt>Subtitles</dt><dd>${file.subtitles.join(", ")}</dd><dt>File</dt><dd>${escape(file.path)}</dd></dl>`
   $("dialog").showModal()

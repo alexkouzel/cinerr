@@ -57,13 +57,15 @@ export function read(file) {
     text: `${t.format} ${CHANNELS[t.channels] ?? `${t.channels} channels`}`,
   }))
   const best = by(audio, "language").map(([, tracks]) => tracks.reduce((a, b) => b.size > a.size ? b : a))
-  const languages = (list) => list.length ? [...new Set(list)].sort() : ["None"]
+  const unique = (list) => list.length ? [...new Set(list)].sort() : ["None"]
   return {
     ...file, ...place(file.path),
     resolution: resolution(file.width, file.height),
     tracks: audio,
-    audio: languages(audio.map((t) => t.language)),
-    subtitles: languages(file.subtitles.map(language)),
+    audio: unique(audio.map((t) => t.language)),
+    sound: unique(audio.map((t) => t.format)),
+    subtitles: unique(file.subtitles.map(language)),
+    hdr: file.hdr || "SDR",
     hevc: hevc(file),
     extra: sum(audio, "size") - sum(best, "size"),
     opus: best.reduce((n, t) => n + opus(t), 0),
