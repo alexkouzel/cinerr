@@ -1,6 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { ago, language, place, read, resolution, size, time } from "../frontend/library.js"
+import { language, place, read, resolution } from "../frontend/scripts/files.js"
+import { ago, size, time } from "../frontend/scripts/format.js"
 
 const track = (language, format, size) => ({ language, format, channels: 6, size })
 const file = (more) => ({ path: "movies/A/a.mkv", format: "HEVC", width: 1920, height: 800, video: 1000, audio: [], subtitles: [], ...more })

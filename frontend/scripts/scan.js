@@ -1,0 +1,32 @@
+// Loads the files, and again after every scan
+
+import { read } from "./files.js"
+import { ago, count } from "./format.js"
+import { $ } from "./html.js"
+import { state } from "./state.js"
+
+let timer
+
+export async function update(draw) {
+  clearTimeout(timer)
+  try {
+    const before = state.scan
+    const scan = state.scan = await (await fetch("api/scan")).json()
+    if (scan.scanned !== before.scanned) {
+      state.files = (await (await fetch("api/library")).json()).files.map(read)
+      draw()
+    } else if (!state.files.length) draw()
+    $("#status").textContent = scan.running ? `${scan.done.toLocaleString("en")} of ${count(scan.total, "file")}`
+      : scan.error ? "Scan failed" : `Scanned ${ago(Date.now() / 1000 - scan.scanned)}`
+    $("#status").title = scan.error
+  } catch {
+    $("#status").textContent = "No connection"
+  }
+  $("#start").disabled = state.scan.running
+  timer = setTimeout(() => update(draw), state.scan.running ? 1000 : 60000)
+}
+
+export async function start(draw) {
+  await fetch("api/scan", { method: "POST" })
+  update(draw)
+}

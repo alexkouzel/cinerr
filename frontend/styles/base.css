@@ -1,0 +1,123 @@
+/*
+Spaces: 4 a label and its value, 8 things that belong together, 16 a heading and its block,
+        24 inside and between boxes, 48 between sections.
+        On phones 16 instead of 24, and 32 instead of 48
+Text:   32/40 numbers, 20/28 page, 16/24 section, 14/20 everything else, 12/16 details
+Heights: 48 rows, 40 controls, 32 small ones
+*/
+:root {
+  color-scheme: dark;
+  --background: #11100f;
+  --surface: #1a1917;
+  --raised: #262421;
+  --line: #2d2a27;
+  --text: #eceae6;
+  --muted: #9c958c;
+  --accent: #e8833a;
+}
+*, ::before { box-sizing: border-box; margin: 0 }
+[hidden] { display: none !important }
+body {
+  min-height: 100vh;
+  background: var(--background);
+  color: var(--text);
+  font: 14px/20px Inter, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+h1 { text-wrap: balance; font-size: 20px; font-weight: 600; line-height: 28px; letter-spacing: -.01em }
+h2 { font-size: 16px; font-weight: 600; line-height: 24px }
+h3 { font-size: 14px; font-weight: 600 }
+.muted { color: var(--muted) }
+a { color: inherit; text-decoration: none }
+
+button {
+  display: inline-flex; flex: none; align-items: center; gap: 8px; height: 40px; padding: 0 16px;
+  background: var(--raised); border: 1px solid var(--line); border-radius: 6px;
+  color: var(--text); font: inherit; font-weight: 500; white-space: nowrap; cursor: pointer;
+}
+button:hover { border-color: var(--muted) }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px }
+
+/* Top */
+header { background: var(--surface); border-bottom: 1px solid var(--line) }
+header > div { display: flex; align-items: center; gap: 16px; height: 64px }
+header > div, main { max-width: 1168px; margin: auto; padding: 0 24px }
+header img { height: 24px; margin-right: 32px }
+nav { display: flex; flex: 1; gap: 24px; align-self: stretch }
+nav a {
+  display: flex;
+  align-items: center;
+  padding-top: 2px;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  font-weight: 500;
+}
+nav a:hover { color: var(--text) }
+nav a.current { color: var(--text); border-color: var(--accent) }
+button:disabled { cursor: default }
+button:disabled svg { animation: turn 1s linear infinite }
+@keyframes turn { to { rotate: 1turn } }
+main { padding: 48px 24px }
+main > h2 { margin: 48px 0 16px }
+
+/* What several pages use */
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; overflow: hidden }
+
+/* A name, its size and a bar */
+.part {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px 16px;
+  width: 100%;
+  height: auto;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  font-weight: 400;
+  text-align: left;
+}
+.part span { color: var(--muted) }
+.part i { grid-column: 1 / 3; height: 4px; background: var(--raised); border-radius: 2px; overflow: hidden }
+.part i::before, .size i::before, .welcome i::before {
+  content: "";
+  display: block;
+  width: var(--share);
+  min-width: 4px;
+  height: 100%;
+  background: var(--accent);
+  border-radius: 2px;
+}
+button.part:hover { color: var(--accent) }
+
+/* The first scan */
+.welcome { max-width: 320px; margin: 96px auto; text-align: center }
+.welcome i {
+  display: block;
+  height: 4px;
+  margin: 24px 0 16px;
+  background: var(--raised);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+/* Phones */
+@media (max-width: 640px) {
+  header > div { flex-wrap: wrap; row-gap: 0; height: auto; padding: 8px 16px 0 }
+  header img { margin-right: auto }
+  nav { order: 1; flex-basis: 100%; height: 48px }
+  #status:has(+ button:not(:disabled)) { display: none }
+  main { padding: 32px 16px }
+  main > h2 { margin-top: 32px }
+}

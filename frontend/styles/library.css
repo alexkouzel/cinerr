@@ -1,0 +1,120 @@
+.title { margin-bottom: 24px }
+.title p { margin-top: 4px }
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 0 16px -4px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.back:hover { color: var(--text) }
+.tools { position: relative; display: flex; gap: 8px; margin-bottom: 16px }
+.tabs { display: flex; flex: 1; gap: 4px; min-width: 0; overflow-x: auto; scrollbar-width: none }
+.tabs button { background: none; border-color: transparent; color: var(--muted) }
+.tabs button:hover { color: var(--text); border-color: transparent }
+.tabs button.current { background: var(--raised); color: var(--text) }
+.search { position: relative; width: 240px }
+.search svg { position: absolute; top: 12px; left: 16px; color: var(--muted) }
+input {
+  width: 100%;
+  height: 40px;
+  padding: 0 16px 0 40px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--text);
+  font: inherit;
+}
+input::placeholder { color: var(--muted); opacity: 1 }
+.menu {
+  position: absolute;
+  top: 48px;
+  right: 0;
+  z-index: 1;
+  display: grid;
+  gap: 8px;
+  width: 304px;
+  padding: 24px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 16px 48px rgb(0 0 0 / .6);
+}
+.menu label { display: grid; grid-template-columns: 1fr 160px; align-items: center }
+select {
+  appearance: none;
+  height: 40px;
+  padding: 0 32px 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--text);
+  font: inherit;
+  background: var(--raised) url(../images/arrow.svg) no-repeat right 8px center;
+}
+.chosen { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px }
+.chosen button { height: 32px; padding: 0 8px 0 16px; background: none; border-color: var(--accent) }
+
+.table { display: grid; grid-template-columns: minmax(0, 1fr) 128px 136px 136px 184px }
+.row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  column-gap: 32px;
+  align-items: center;
+  height: 49px;
+  padding: 0 24px;
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  font-weight: 400;
+  text-align: left;
+}
+.row:first-child { height: 48px; border-top: 0 }
+button.row:hover { background: var(--raised); border-color: var(--line) }
+.row:focus-visible { outline-offset: -2px }
+.name { display: flex; align-items: center; gap: 16px; min-width: 0 }
+.name svg { color: var(--muted) }
+.name b { overflow: hidden; font-weight: 500; text-overflow: ellipsis }
+.name .muted { flex: none; margin-left: -8px }
+.head { color: var(--muted) }
+.head > button { height: auto; padding: 0; background: none; border: 0; color: inherit; font-weight: 400 }
+.head > button:hover, .head > .current { color: var(--text) }
+.head > :first-child { padding-left: 32px }
+.head > :last-child { justify-content: flex-end }
+.tags { display: flex; gap: 4px }
+.tag {
+  padding: 4px 8px;
+  background: var(--raised);
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+}
+button.row:hover :is(.tag, .size i) { background: #35322e }
+.size { display: flex; align-items: center; gap: 16px }
+.size i { flex: 1; height: 4px; background: var(--raised); border-radius: 2px; overflow: hidden }
+.size b { width: 56px; font-weight: 500; text-align: right }
+.empty { padding: 48px; color: var(--muted); text-align: center }
+
+@media (max-width: 1100px) {
+  .table { grid-template-columns: minmax(0, 1fr) 128px 136px }
+  .row > :nth-child(3), .row > :nth-child(4) { display: none }
+}
+
+/* Phones */
+@media (max-width: 640px) {
+  .tools { flex-wrap: wrap }
+  .tabs { flex-basis: 100% }
+  .search { flex: 1 }
+  input, select { font-size: 16px }
+  .menu { padding: 16px; top: 96px; left: 0; width: auto }
+  .table { grid-template-columns: minmax(0, 1fr) auto }
+  .row { height: auto; min-height: 56px; padding: 8px 16px; column-gap: 16px }
+  .row > .tags, .size i, .head { display: none }
+  .head + .row { border-top: 0 }
+  .name { display: grid; grid-template-columns: 16px 1fr; gap: 0 16px }
+  .name .muted { grid-column: 2; margin: 0; font-size: 12px; line-height: 16px }
+  .name .muted:empty { display: none }
+}

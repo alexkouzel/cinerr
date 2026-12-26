@@ -1,0 +1,22 @@
+// Numbers and times as text
+
+export function size(bytes) {
+  const mb = bytes / 1024 ** 2, gb = mb / 1024
+  if (gb >= 1000) return `${(gb / 1024).toFixed(1)} TB`
+  if (gb >= 10) return `${Math.round(gb)} GB`
+  return gb >= 1 ? `${gb.toFixed(1)} GB` : `${Math.round(mb)} MB`
+}
+
+export function time(seconds) {
+  const h = Math.floor(seconds / 3600), m = Math.floor(seconds % 3600 / 60)
+  return h ? `${h}h ${m}m` : `${m}m`
+}
+
+export function ago(seconds) {
+  const steps = [["day", 86400], ["hour", 3600], ["minute", 60]]
+  const [unit, length] = steps.find(([, length]) => seconds >= length) ?? []
+  return unit ? new Intl.RelativeTimeFormat("en").format(-Math.floor(seconds / length), unit) : "just now"
+}
+
+export const count = (n, word) => `${n.toLocaleString("en")} ${word}${n === 1 ? "" : "s"}`
+export const capital = (text) => text[0].toUpperCase() + text.slice(1)
