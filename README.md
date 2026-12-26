@@ -1,110 +1,56 @@
-<p align="center">
-  <img src="public/shared/images/cinerr-logo-dark-ext.svg" alt="Cinerr" width="300">
-</p>
+# Cinerr
 
-<p align="center">
-  Media file manager for self-hosters. See what's in your library, clean it up, keep it organized.
-</p>
+See what fills up your media library, and how much space you could save.
 
-<p align="center">
-  <a href="https://alexkouzel.github.io/cinerr/landing/">Website</a>
-  &nbsp;•&nbsp;
-  <a href="https://alexkouzel.github.io/cinerr/demo/">Try Demo</a>
-</p>
+[Website and demo](https://alexkouzel.github.io/cinerr/)
 
-<p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/alexkouzel/cinerr" alt="License"></a>
-  <a href="https://github.com/alexkouzel/cinerr/actions/workflows/test.yml"><img src="https://github.com/alexkouzel/cinerr/actions/workflows/test.yml/badge.svg" alt="Tests"></a>
-  <a href="https://hub.docker.com/r/alexkouzel/cinerr"><img src="https://img.shields.io/docker/pulls/alexkouzel/cinerr" alt="Docker Pulls"></a>
-</p>
+![Cinerr](website/cinerr.png)
 
-<p align="center">
-Whether you download manually, rip your own discs, or run the full arr stack, once files land in your library, nobody tells you what's actually inside them. Which files are bloated. Which have audio tracks you never wanted. Which are wasting space.<br><br>
-Cinerr fills that gap.
-</p>
+- Shows which folders, formats, languages and titles take the most space.
+- Finds videos and audio that could be smaller, and extra audio tracks.
+- Scans every day by itself, and reads only new and changed files again.
+- Never changes your files.
 
-<p align="center">
-  <img src="public/shared/images/cinerr-ss-stats-full.png" alt="Cinerr stats dashboard" width="800">
-</p>
+## Install
 
-## Features
-
-- **Stats Dashboard** - Codecs, resolutions, HDR formats, audio formats, and estimated space savings from transcoding, all in one view.
-- **Media Browser** - Per-file metadata in a searchable, filterable table.
-- **Smart Scanning** - Per-file caching that makes every rescan nearly instant.
-- **Live Progress** - Pause, resume, or abort long-running jobs like scans at any time.
-
-## Quick Start
 ```yaml
 services:
   cinerr:
-    image: alexkouzel/cinerr:latest
-    container_name: cinerr
+    image: alexkouzel/cinerr
     ports:
       - "8080:8080"
     volumes:
       - /path/to/your/media:/media:ro
-      - cinerr_data:/data
+      - cinerr:/data
     restart: unless-stopped
 
 volumes:
-  cinerr_data:
+  cinerr:
 ```
 
-1. Replace `/path/to/your/media` with your media directory.
-2. Run `docker compose up -d`
-3. Open `localhost:8080` and click `SCAN MEDIA`.
+Set the path to your media, run `docker compose up -d` and open port 8080.
+Cinerr has no login, so don't open it to the internet.
 
-Your media is mounted read-only. Cinerr never touches your files.
+The first folder in the path is the category, the second is the title:
+`movies/Title/file.mkv` or `shows/Title/Season 1/Title S01E01.mkv`. Folders named `downloads` are skipped.
 
-## Running Locally
+## Development
 
-**Prerequisites:** Python 3.12+, `mediainfo` installed on your system
+Needs Python 3.12, and Node 22 for the tests.
+
 ```bash
-# Clone the repo
-git clone https://github.com/alexkouzel/cinerr.git
-cd cinerr
-
-# Create a virtual environment
-python -m venv venv
-source venv/bin/activate
-
-# Install dependencies
-pip install -r requirements.txt
-
-# Copy and edit the environment file
-cp env.example.bash env.bash
-
-# Run the server
-./run.bash
+python3 -m venv venv
+venv/bin/pip install -r requirements.txt pytest
+MEDIA_DIR=/path/to/your/media DATA_DIR=data venv/bin/python backend/server.py
 ```
 
-Open `http://localhost:8080`.
-
-## Configuration
-
-Cinerr is configured via environment variables. When running locally, set them in `env.bash`. When running in Docker, pass them with `-e` or a compose `environment:` block.
-
-| Variable    | Default   | Description                                        |
-| ----------- | --------- | -------------------------------------------------- |
-| `MEDIA_DIR` | `/media`  | Path to your media library (mounted read-only).    |
-| `DATA_DIR`  | `/data`   | Where Cinerr stores its cache and scan results.    |
-| `PORT`      | `8080`    | Port the server listens on.                        |
-| `DEBUG`     | `false`   | Show debug buttons in the action bar.              |
-
-## Running Tests
-
-Backend tests (Python 3.12+):
 ```bash
-pip install pytest
-python -m pytest tests/backend/ -v
+venv/bin/python -m pytest tests
+node --test tests/*.test.js
 ```
 
-Frontend tests (Node 20+, no dependencies):
-```bash
-node --test tests/public/
-```
+`website/build.sh` makes the website: the app with demo data. A tag such as `v2.0.0` publishes it and the Docker image.
 
 ## License
 
-Cinerr is licensed under the [Apache License 2.0](LICENSE).
+[Apache License 2.0](LICENSE)

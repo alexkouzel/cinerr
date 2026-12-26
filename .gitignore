@@ -1,19 +1,7 @@
-# Python
-venv/
 __pycache__/
-.pytest_cache/
-.ruff_cache/
-
-# IDE
-.idea/
-.vscode/
-
-# Runtime output
-/data/
-
-# AI agents
-.claude/
-
-# Custom files
+/.idea/
+/.vscode/
 /compose.yml
-/env.bash
+/data/
+/site/
+/venv/
