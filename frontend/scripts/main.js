@@ -14,7 +14,7 @@ function draw() {
   const focused = document.activeElement.name
   $("main").innerHTML = !state.files.length ? welcome()
     : page === "title" ? title(decodeURIComponent(id)) : page === "library" ? library() : overview()
-  document.body.dataset.page = page || "overview"
+  document.body.dataset.page = state.files.length ? page || "overview" : "welcome"
   for (const link of document.querySelectorAll("nav a")) {
     link.classList.toggle("current", link.hash === (["library", "title"].includes(page) ? "#library" : "#overview"))
   }
