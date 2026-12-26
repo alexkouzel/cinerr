@@ -8,7 +8,8 @@ export const row = (symbol, name, list, data, note = "") => ({ symbol, name, lis
 
 export function table(rows, sort) {
   if (!rows.length) return `<div class="panel empty">Nothing found</div>`
-  const head = (key, text) => `<button data-sort="${key}" class="${state[sort] === key ? "current" : ""}">${text}</button>`
+  const head = (key, text) => `<button data-sort="${key}">${text}
+    ${state[sort] === key ? icon(key === "size" ? "down" : "up") : ""}</button>`
   const more = (values, n) => `${values.slice(0, n).join(", ")}${values.length > n ? ` +${values.length - n}` : ""}`
   const most = (list, key, n) => escape(more(common(list.flatMap((f) => f[key])), n))
   const largest = Math.max(...rows.map((r) => r.size))

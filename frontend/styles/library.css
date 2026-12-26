@@ -80,9 +80,10 @@ button.row:hover { background: var(--raised); border-color: var(--line) }
 .name .muted { flex: none; margin-left: -8px }
 .head { color: var(--muted) }
 .head > button { height: auto; padding: 0; background: none; border: 0; color: inherit; font-weight: 400 }
-.head > button:hover, .head > .current { color: var(--text) }
+.head > button:hover { color: var(--text) }
+.head svg { width: 12px; height: 12px }
 .head > :first-child { padding-left: 32px }
-.head > :last-child { justify-content: flex-end }
+.head > :last-child { flex-direction: row-reverse; justify-content: flex-start }
 .tags { display: flex; gap: 4px }
 .tag {
   padding: 4px 8px;
