@@ -102,6 +102,9 @@ main > h2 { margin: 48px 0 16px }
   border-radius: 2px;
 }
 
+.more { height: 32px; background: none; border: 0; color: var(--muted); font-weight: 500; line-height: 32px; cursor: pointer }
+.more:hover { color: var(--text) }
+
 /* The first scan */
 .welcome { max-width: 320px; margin: 96px auto; text-align: center }
 .welcome i {

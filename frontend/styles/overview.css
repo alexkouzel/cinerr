@@ -32,8 +32,7 @@
 .cards .part svg { grid-area: 1 / 3 / 3; align-self: center; color: var(--muted) }
 .cards .part:hover { background: var(--raised) }
 .cards .part:hover i { background: #35322e }
-.more { height: 32px; margin-top: 8px; background: none; border: 0; color: var(--muted) }
-.more:hover { color: var(--text) }
+.cards .more { margin-top: 8px }
 .cards .part:hover svg, .tips button:hover svg:last-child { color: var(--text) }
 
 /* Phones */

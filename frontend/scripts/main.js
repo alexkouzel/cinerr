@@ -18,6 +18,8 @@ function draw() {
   for (const link of document.querySelectorAll("nav a")) {
     link.classList.toggle("current", link.hash === (["library", "title"].includes(page) ? "#library" : "#overview"))
   }
+  const tab = $(".tabs .current")
+  if (tab) tab.parentNode.scrollLeft = tab.offsetLeft - (tab.parentNode.clientWidth - tab.offsetWidth) / 2 // on phones
   if (focused) $(`[name="${focused}"]`)?.focus()
 }
 

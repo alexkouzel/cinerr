@@ -9,9 +9,10 @@
   font-weight: 500;
 }
 .back:hover { color: var(--text) }
-.tools { position: relative; display: flex; gap: 8px; margin-bottom: 16px }
-.tabs { display: flex; flex: 1; gap: 4px; min-width: 0; overflow-x: auto; scrollbar-width: none }
+.tools { position: relative; display: flex; align-items: start; gap: 8px; margin-bottom: 16px }
+.tabs { display: flex; flex-wrap: wrap; flex: 1; gap: 4px; min-width: 0 }
 .tabs button { background: none; border-color: transparent; color: var(--muted) }
+.tabs [data-tab=season] { justify-content: center; min-width: 112px }
 .tabs button:hover { color: var(--text); border-color: transparent }
 .tabs button.current { background: var(--raised); color: var(--text) }
 .search { position: relative; width: 240px }
@@ -34,14 +35,14 @@ input::placeholder { color: var(--muted); opacity: 1 }
   z-index: 1;
   display: grid;
   gap: 8px;
-  width: 304px;
+  width: 336px;
   padding: 24px;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 8px;
   box-shadow: 0 16px 48px rgb(0 0 0 / .6);
 }
-.menu label { display: grid; grid-template-columns: 1fr 160px; align-items: center }
+.menu label { display: grid; grid-template-columns: 1fr 184px; align-items: center }
 select {
   appearance: none;
   height: 40px;
@@ -50,6 +51,7 @@ select {
   border-radius: 6px;
   color: var(--text);
   font: inherit;
+  text-overflow: ellipsis;
   background: var(--raised) url(../images/arrow.svg) no-repeat right 8px center;
 }
 .chosen { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px }
@@ -109,7 +111,7 @@ button.row:hover :is(.tag, .size i) { background: #35322e }
 /* Phones */
 @media (max-width: 640px) {
   .tools { flex-wrap: wrap }
-  .tabs { flex-basis: 100% }
+  .tabs { flex-wrap: nowrap; flex-basis: 100%; overflow-x: auto; scrollbar-width: none }
   .search { flex: 1 }
   input, select { font-size: 16px }
   .menu { padding: 16px; top: 96px; left: 0; width: auto }

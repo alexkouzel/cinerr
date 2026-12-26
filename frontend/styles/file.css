@@ -1,6 +1,6 @@
 dialog {
   width: min(480px, 100vw - 32px);
-  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
   margin: auto;
   padding: 24px;
   background: var(--surface);
@@ -11,9 +11,25 @@ dialog {
 }
 dialog:focus-visible { outline: 0 }
 dialog::backdrop { background: rgb(0 0 0 / .6) }
-dialog > * + * { margin-top: 24px }
-.top { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px }
-.top h2 { overflow-wrap: anywhere }
+dialog > * + *, details .part { margin-top: 24px }
+.top {
+  position: sticky;
+  top: -24px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 16px;
+  margin: -24px -24px 0;
+  padding: 24px 24px 16px;
+  background: var(--surface);
+}
+.top + * { margin-top: 8px }
+.top h2 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
 .top p { grid-column: 1 }
 .close {
   width: 32px;
@@ -26,6 +42,9 @@ dialog > * + * { margin-top: 24px }
   color: var(--muted);
 }
 .close:hover { border-color: transparent; color: var(--text) }
+summary { display: block }
+details[open] summary { display: none }
+details .part:nth-child(2) { margin-top: 0 }
 dialog .part b { font-weight: 500 }
 dialog .part b + span { color: var(--text) }
 dialog .part small { grid-column: 1 / 3; color: var(--muted); font-size: 12px; line-height: 16px }
@@ -42,4 +61,5 @@ dialog .part small { grid-column: 1 / 3; color: var(--muted); font-size: 12px; l
 /* Phones */
 @media (max-width: 640px) {
   dialog { padding: 16px }
+  .top { top: -16px; margin: -16px -16px 0; padding: 16px }
 }
