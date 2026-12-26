@@ -92,7 +92,7 @@ main > h2 { margin: 48px 0 16px }
 .part b { overflow: hidden; font-weight: 400; text-overflow: ellipsis }
 .part span { color: var(--muted) }
 .part i { grid-column: 1 / 3; height: 4px; background: var(--raised); border-radius: 2px; overflow: hidden }
-.part i::before, .size i::before, .welcome i::before {
+.part i::before, .welcome i::before {
   content: "";
   display: block;
   width: var(--share);

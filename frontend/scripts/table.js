@@ -1,6 +1,6 @@
 import { common, sum } from "./files.js"
 import { size } from "./format.js"
-import { bar, escape, icon } from "./html.js"
+import { escape, icon } from "./html.js"
 import { FILTERS, state, TIPS } from "./state.js"
 
 // A row is a file, or several files of one title
@@ -14,7 +14,6 @@ export function table(rows, sort) {
     const values = common(list.flatMap((f) => f[key]))
     return `<span>${escape(values.slice(0, n).join(", "))}</span>${values.length > n ? `+${values.length - n}` : ""}`
   }
-  const largest = Math.max(...rows.map((r) => r.size))
   rows.sort((a, b) => state[sort] === "size" ? b.size - a.size : a.name.localeCompare(b.name, "en", { numeric: true }))
   return `<div class="panel table">
     <div class="row head">${head("name", "Name")}<span>Video</span><span>Audio</span><span>Subtitles</span>
@@ -25,7 +24,7 @@ export function table(rows, sort) {
         <span class="tag">${most(list, "resolution", 1)}</span><span class="most tag">${most(list, "format", 1)}</span></span>
       <span class="most muted">${most(list, "audio", 2)}</span>
       <span class="most muted">${most(list, "subtitles", 2)}</span>
-      <span class="size">${bar(bytes / largest)}<b>${size(bytes)}</b></span></button>`).join("")}</div>`
+      <b class="size">${size(bytes)}</b></button>`).join("")}</div>`
 }
 
 export function tabs(key, list) {
