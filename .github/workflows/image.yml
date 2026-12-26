@@ -1,0 +1,25 @@
+# An image of every change, to try it before a release
+name: image
+
+on:
+  push:
+    branches: [master]
+    tags: ["v*"]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    env:
+      image: ghcr.io/${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker login ghcr.io --username ${{ github.actor }} --password ${{ github.token }}
+      - run: |
+          version=latest
+          [ "$GITHUB_REF_TYPE" = branch ] || version=${GITHUB_REF_NAME#v}
+          docker build --tag "$image:$version" .
+          docker push "$image:$version"
