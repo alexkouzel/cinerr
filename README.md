@@ -1,11 +1,11 @@
-![Cinerr: 3.4 TB of movies and shows, 1.2 TB you could get back](.github/pictures/banner.png)
+![Cinerr: 3.4 TB of movies and shows, 1.1 TB you could get back](.github/pictures/banner.png)
 
 Cinerr looks through your media library and shows what takes the space, and what you could do about it.
 It never changes your files. **[Try it with demo data](https://alexkouzel.github.io/cinerr/)**
 
 | See where the space goes | Look inside every file |
 |---|---|
-| ![Space by folder, resolution, format and title](.github/pictures/space.png) | ![Size of the video and of each audio language](.github/pictures/file.png) |
+| ![Folders and titles by size](.github/pictures/space.png) | ![Size of the video and of each audio language](.github/pictures/file.png) |
 
 It scans once a day, and reads only new and changed files again.
 
