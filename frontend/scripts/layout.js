@@ -1,9 +1,14 @@
 // Which blocks the overview shows, and in which order. Saved in this browser
 
-export const layout = { order: [], hidden: [], ...JSON.parse(localStorage.getItem("layout")) }
+export const layout = { order: [], hidden: [] }
+try {
+  Object.assign(layout, JSON.parse(localStorage.getItem("layout")))
+} catch {} // some browsers block it
 
 function save() {
-  localStorage.setItem("layout", JSON.stringify(layout))
+  try {
+    localStorage.setItem("layout", JSON.stringify(layout))
+  } catch {}
 }
 
 // New blocks come last

@@ -11,7 +11,11 @@ permissions:
   packages: write
 
 jobs:
+  test:
+    uses: ./.github/workflows/test.yml
+
   image:
+    needs: test
     runs-on: ubuntu-latest
     env:
       image: ghcr.io/${{ github.repository }}

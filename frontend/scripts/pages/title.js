@@ -18,7 +18,7 @@ export function title(id) {
   return `
     <a class="back" href="#library">${icon("left")} Library</a>
     <div class="title"><h1>${escape(all[0].title)}</h1>
-      <p class="muted">${count(found.length, all[0].episode === null ? "file" : "episode")}, ${size(sum(found, "size"))}</p></div>
+      <p class="muted">${count(found.length, all.some((f) => f.episode !== null) ? "episode" : "file")}, ${size(sum(found, "size"))}</p></div>
     ${seasons.length > 1 ? `<div class="tools">${tabs("season", names)}</div>` : ""}
     ${chosen()}${table(rows, "episodes")}`
 }

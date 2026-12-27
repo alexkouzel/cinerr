@@ -66,6 +66,11 @@ def test_unknown_video_size_is_what_the_audio_leaves():
     assert scan.describe([TRACKS[0], video, TRACKS[2]])["video"] == 995000
 
 
+def test_reads_unusual_numbers():
+    values = {"a": "8 / 6", "b": "Unknown / 1509000", "c": "23.976", "d": None}
+    assert [scan.number(values, key) for key in "abcde"] == [8, 0, 23.976, 0, 0]
+
+
 def test_finds_videos(media):
     run()
     assert paths() == ["movies/A/a.mkv", "shows/B/Season 1/B S01E01.MP4"]
@@ -100,6 +105,20 @@ def test_forgets_deleted_files(media):
     (folder / "movies/A/a.mkv").unlink()
     run()
     assert paths() == ["shows/B/Season 1/B S01E01.MP4"]
+
+
+def test_reads_names_in_old_encodings(media):
+    folder, _ = media
+    with open(os.fsencode(folder) + b"/movies/Am\xe9lie.mkv", "w"):
+        run()
+    assert "movies/Am\ufffdlie.mkv" in paths()
+
+
+@pytest.mark.parametrize("text", ["", "{}", '{"version": 0, "files": []}'])
+def test_starts_over_when_the_list_is_damaged(media, text):
+    scan.LIBRARY.write_text(text)
+    assert run().error == ""
+    assert len(paths()) == 2
 
 
 def test_skips_broken_files(media):

@@ -14,7 +14,7 @@ from pymediainfo import MediaInfo
 MEDIA = Path(os.getenv("MEDIA_DIR", "/media"))
 LIBRARY = Path(os.getenv("DATA_DIR", "/data"), "library.json")
 SKIP = {name.strip().lower() for name in os.getenv("SKIP_FOLDERS", "").split(",")}
-VIDEOS = {".avi", ".m2ts", ".m4v", ".mkv", ".mov", ".mp4", ".mpg", ".ts", ".webm", ".wmv"}
+VIDEOS = {".avi", ".flv", ".m2ts", ".m4v", ".mkv", ".mov", ".mp4", ".mpeg", ".mpg", ".ts", ".webm", ".wmv"}
 DAY = 24 * 60 * 60
 FILES_AT_ONCE = 4  # more would slow down a hard drive
 
@@ -30,7 +30,9 @@ def find():
 
 
 def number(track, key):
-    return float(track.get(key) or 0)
+    """The first number, as some values are like "8 / 6" or "Unknown / 1509000"."""
+    found = re.match(r"\d+(\.\d+)?", track.get(key) or "")
+    return float(found[0]) if found else 0
 
 
 def size(track, length):
@@ -67,7 +69,7 @@ def describe(tracks):
         {
             "language": language(t),
             "format": audio_format(t),
-            "channels": int(re.match(r"\d*", t.get("Channels") or "")[0] or 0),
+            "channels": int(number(t, "Channels")),
             "size": size(t, length),
         }
         for t in kind("Audio")
@@ -86,7 +88,7 @@ def describe(tracks):
 
 
 def read(path, known):
-    name = path.relative_to(MEDIA).as_posix()
+    name = os.fsencode(path.relative_to(MEDIA).as_posix()).decode(errors="replace")
     try:
         stat = path.stat()
         file = {"path": name, "size": stat.st_size, "modified": stat.st_mtime}
@@ -96,6 +98,15 @@ def read(path, known):
         return file | describe(json.loads(MediaInfo.parse(path, output="JSON", parse_speed=0))["media"]["track"])
     except Exception as error:
         print(f"Can't read {name}: {error!r}", file=sys.stderr)
+
+
+def load():
+    """The files of the last scan, or none if they can't be used"""
+    try:
+        library = json.loads(LIBRARY.read_text())
+        return {f["path"]: f for f in library["files"]} if library["version"] == VERSION else {}
+    except (OSError, ValueError, KeyError):
+        return {}
 
 
 class Scanner:
@@ -131,12 +142,7 @@ class Scanner:
             self.running = False
 
     def scan(self):
-        known = {}
-        if LIBRARY.exists():
-            library = json.loads(LIBRARY.read_text())
-            if library["version"] == VERSION:
-                known = {f["path"]: f for f in library["files"]}
-
+        known = load()
         paths = sorted(find())
         if not paths:  # keep the last list, the disk may be missing
             raise FileNotFoundError(f"No videos in {MEDIA}")

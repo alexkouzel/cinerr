@@ -2,6 +2,7 @@
 
 import json
 import os
+import signal
 import threading
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -50,6 +51,7 @@ class Handler(SimpleHTTPRequestHandler):
 
 if __name__ == "__main__":
     port = int(os.getenv("PORT", "8080"))
+    signal.signal(signal.SIGTERM, lambda *_: os._exit(0))  # containers don't stop without it
     threading.Thread(target=scanner.daily, daemon=True).start()
     print(f"Open port {port}", flush=True)
     ThreadingHTTPServer(("", port), Handler).serve_forever()

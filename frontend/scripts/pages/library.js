@@ -1,4 +1,4 @@
-import { by, common, sum } from "../files.js"
+import { by, common, simple, sum } from "../files.js"
 import { capital, count, size } from "../format.js"
 import { escape, icon } from "../html.js"
 import { FILTERS, matches, state, TIPS } from "../state.js"
@@ -8,10 +8,10 @@ export function library() {
   const { files } = state
   const folders = [...new Set(files.map((f) => f.folder))].sort()
   const found = files.filter((f) => (!state.folder || f.folder === state.folder)
-    && f.title.toLowerCase().includes(state.search.toLowerCase()) && matches(f))
+    && simple(f.title).includes(simple(state.search)) && matches(f))
   const rows = by(found, "id").map(([id, list]) => {
     const [first] = list
-    const show = first.episode !== null
+    const show = list.some((f) => f.episode !== null)
     return show || list.length > 1
       ? row(show ? "tv" : "film", first.title, list, `data-title="${escape(id)}"`, count(list.length, show ? "episode" : "file"))
       : row("film", first.title, list, `data-file="${escape(first.path)}"`)

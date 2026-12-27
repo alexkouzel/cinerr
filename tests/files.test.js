@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { findCopies, language, place, read, resolution } from "../frontend/scripts/files.js"
+import { findCopies, language, place, read, resolution, simple } from "../frontend/scripts/files.js"
 import { treemap } from "../frontend/scripts/treemap.js"
 import { ago, percent, progress, size, time } from "../frontend/scripts/format.js"
 
@@ -22,7 +22,7 @@ test("finds the title, season and episode", () => {
 test("finds several episodes in a file", () => {
   const find = (name) => place(`shows/Dark/Dark ${name}.mkv`).name
   assert.deepEqual(["S01E01-E03", "S01E01-03", "S01E01E02E03", "S01E01.S01E03"].map(find), Array(4).fill("Episode 1-3"))
-  assert.equal(find("S01E01-1080p"), "Episode 1")
+  assert.deepEqual(["S01E01-1080p", "_s01e01_", "S01.E01"].map(find), Array(3).fill("Episode 1"))
 })
 
 test("wide movies keep their resolution", () => {
@@ -59,6 +59,11 @@ test("finds duplicates", () => {
   assert.deepEqual(copies({ path: "movies/A/1.mkv", size: 5, length: 3000 }, { path: "movies/A/2.mkv", size: 9, length: 3000 }), [0, 0])
   assert.deepEqual(copies({ path: "movies/A/1.mkv", size: 5, length: 3000, width: 1280, height: 720 },
     { path: "movies/A/2.mkv", size: 9, length: 3000 }), [5, 0])
+  assert.deepEqual(copies({ path: one, size: 5, length: 0 }, { path: other, size: 9, length: 0 }), [0, 0]) // not known
+})
+
+test("searches without case and accents", () => {
+  assert.equal(simple("Amélie "), "amelie")
 })
 
 test("shows languages, sizes and times", () => {

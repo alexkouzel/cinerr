@@ -28,6 +28,7 @@ const editing = (hidden) => `<div class="heading"><div><h1>Edit overview</h1><p 
 function numbers() {
   const { files } = state
   const all = sum(files, "size"), video = sum(files, "video"), audio = sum(files.flatMap((f) => f.tracks), "size")
+  const hours = Math.round(sum(files.filter((f) => !f.copy), "length") / 3600)
   const number = (text, name) => {
     const [value, unit = ""] = text.split(" ")
     return `<div><b>${value}<small> ${unit}</small></b><span class="muted">${name}</span></div>`
@@ -35,7 +36,7 @@ function numbers() {
   const kinds = [["Video", video], ["Audio", audio], ["Other", all - video - audio]].filter(([, bytes]) => bytes > all / 200)
   return `<div class="heading">
       <div class="numbers">${number(size(all), "on disk")}${number(files.length.toLocaleString("en"), "files")}
-        ${number(`${Math.round(sum(files, "length") / 3600).toLocaleString("en")} h`, "to watch")}</div>
+        ${number(`${hours.toLocaleString("en")} h`, "to watch")}</div>
       <button data-edit>${icon("edit")} <span>Edit</span></button>
     </div>
     ${split(kinds.map(([, bytes]) => bytes / all))}
@@ -70,21 +71,21 @@ function blocks() {
   })
 
   const titles = by(files, "id").map(([id, list]) => ({
-    name: list[0].title, folder: list[0].folder, decade: list[0].decade, list,
+    name: list[0].title, folder: list[0].folder, decade: list[0].decade, list, once: list.filter((f) => !f.copy),
     size: sum(list, "size"), length: sum(list, "length"), data: `data-title="${escape(id)}"`,
   }))
   const hourly = titles.filter((t) => t.length > 900).map((t) => { // no short clips
     const rate = t.size / t.length * 3600
     return { ...t, text: `${size(rate)}/h`, share: rate }
   })
-  const mixed = titles.filter((t) => new Set(t.list.map((f) => f.resolution)).size > 1).map((t) => {
-    const [usual] = common(t.list.map((f) => f.resolution))
-    const n = t.list.filter((f) => f.resolution === usual).length
-    return { ...t, text: `${n} of ${t.list.length} in ${usual}`, share: n / t.list.length }
+  const mixed = titles.filter((t) => new Set(t.once.map((f) => f.resolution)).size > 1).map((t) => {
+    const [usual] = common(t.once.map((f) => f.resolution))
+    const n = t.once.filter((f) => f.resolution === usual).length
+    return { ...t, text: `${n} of ${t.once.length} in ${usual}`, share: n / t.once.length }
   })
 
   const longest = titles.map((t) => {
-    const length = sum(t.list.filter((f) => !f.copy), "length")
+    const length = sum(t.once, "length")
     return { ...t, text: time(length), share: length }
   })
 

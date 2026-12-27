@@ -26,7 +26,11 @@ function draw() {
   if (focused) $(`[name="${focused}"]`)?.focus()
 }
 
+let tops = {} // how far pages were scrolled, for going back
+
 function go(page) {
+  tops[location.hash] = scrollY
+  delete tops[`#${page}`]
   state.menu = false
   location.hash = page
 }
@@ -35,11 +39,12 @@ window.onhashchange = () => {
   $("dialog").close()
   state.season = null
   draw()
-  scrollTo(0, 0)
+  scrollTo(0, tops[location.hash] ?? 0)
 }
 
 // The menu is a fresh start, going back is not
 for (const link of document.querySelectorAll("nav a")) link.onclick = () => {
+  tops = {}
   Object.assign(state, noFilters(), { menu: false, editing: false })
   draw()
 }

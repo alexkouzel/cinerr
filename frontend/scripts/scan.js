@@ -10,12 +10,11 @@ let timer
 export async function update(draw) {
   clearTimeout(timer)
   try {
-    const before = state.scan
-    const scan = state.scan = await (await fetch("api/scan")).json()
-    if (scan.scanned !== before.scanned) {
-      state.files = findCopies((await (await fetch("api/library")).json()).files.map(read))
-      draw()
-    } else if (!state.files.length) draw()
+    const scan = await (await fetch("api/scan")).json()
+    const changed = scan.scanned !== state.scan.scanned
+    if (changed) state.files = findCopies((await (await fetch("api/library")).json()).files.map(read))
+    state.scan = scan // only now, to try again if loading the files failed
+    if (changed || !state.files.length) draw()
     $("#status").textContent = !state.files.length ? "" // the page shows it
       : scan.running ? progress(scan)
       : scan.error ? "Scan failed" : `Scanned ${ago(Date.now() / 1000 - scan.scanned)}`
@@ -29,6 +28,6 @@ export async function update(draw) {
 
 export async function start(draw) {
   $("#start").disabled = true
-  await fetch("api/scan", { method: "POST" })
+  await fetch("api/scan", { method: "POST" }).catch(() => {}) // update() shows it
   update(draw)
 }

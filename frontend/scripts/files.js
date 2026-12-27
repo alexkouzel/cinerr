@@ -32,7 +32,7 @@ export function resolution(width, height) {
 
 const IDS = / *[[{](tvdb|tmdb|imdb)[^\]}]*[\]}]/gi // such as [tvdbid-1234], for other apps
 // S01E01, S01E01-E03, S01E01-03, S01E01E02E03 or S01E01.S01E02
-const EPISODES = /\bS(\d+) ?E(\d+)(?:(?:[-. ]?(?:S\d+)?E|-(?=\d\d\b))(\d+))*/i
+const EPISODES = /(?<![a-z0-9])S(\d+)[ .]?E(\d+)(?:(?:[-. ]?(?:S\d+)?E|-(?=\d\d\b))(\d+))*/i
 
 // movies/Title/file.mkv, shows/Title/Season 1/Title S01E02.mkv or movies/file.mkv
 export function place(path) {
@@ -91,12 +91,15 @@ export function findCopies(files) {
   for (const [, group] of by(same, "key")) {
     const [largest, ...others] = group.map((g) => g.file).sort((a, b) => b.size - a.size)
     for (const f of others) {
-      const equal = Math.abs(f.length - largest.length) <= largest.length * .02
+      const equal = f.length && Math.abs(f.length - largest.length) <= largest.length * .02
       if (equal && (f.episode !== null || f.resolution !== largest.resolution)) f.copy = f.size
     }
   }
   return files
 }
+
+// To search without caring about case and accents
+export const simple = (text) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim()
 
 // From most to least common
 export function common(values) {
