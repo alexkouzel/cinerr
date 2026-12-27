@@ -10,8 +10,8 @@ const COLORS = 5
 const color = (n) => `color${Math.min(n, COLORS)}`
 
 const sorted = (rows) => {
-  const last = (row) => ["Unknown", "None"].includes(row.name)
-  return rows.sort((a, b) => last(a) - last(b) || b.share - a.share)
+  const unknown = (row) => row.name === "Unknown" // always last
+  return rows.sort((a, b) => unknown(a) - unknown(b) || b.share - a.share)
 }
 
 // The largest rows, and a button that shows the rest
