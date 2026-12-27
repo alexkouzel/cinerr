@@ -29,7 +29,8 @@ export async function update(draw) {
     state.scan = scan // only now, to try again if loading the files failed
     if (changed || !state.files.length) draw()
     $("#status").textContent = !state.files.length ? "" // the page shows it
-      : scan.running ? progress(scan) : `Scanned ${ago(Date.now() / 1000 - scan.scanned)}`
+      : !scan.running ? `Scanned ${ago(Date.now() / 1000 - scan.scanned)}`
+      : scan.left === undefined ? "Scanning" : progress(scan) // most are over in a second
     toast(scan.error && state.files.length ? `Scan failed: ${scan.error}` : "")
   } catch {
     toast("No connection")
