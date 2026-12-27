@@ -23,7 +23,8 @@ export const capital = (text) => text[0].toUpperCase() + text.slice(1)
 
 export function progress({ done, total, left }) {
   if (!total) return "Looking for files"
-  const time = left === undefined ? "" : left < 60 ? ", less than a minute left"
-    : left < 5400 ? `, about ${count(Math.round(left / 60), "minute")} left` : `, about ${count(Math.round(left / 3600), "hour")} left`
-  return `${done.toLocaleString("en")} of ${count(total, "file")}${time}`
+  const time = left === undefined ? "" : left < 60 ? "under a minute left"
+    : left < 5400 ? `about ${count(Math.round(left / 60), "minute")} left` : `about ${count(Math.round(left / 3600), "hour")} left`
+  // On phones it may only break between the two
+  return [`${done.toLocaleString("en")} of ${count(total, "file")}`, time].filter(Boolean).map((t) => t.replaceAll(" ", "\u00a0")).join(", ")
 }
