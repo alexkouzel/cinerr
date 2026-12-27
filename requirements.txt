@@ -1,1 +1,2 @@
+# Reads the details of media files
 pymediainfo==7.0.1
