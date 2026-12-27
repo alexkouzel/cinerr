@@ -77,6 +77,7 @@ test("shows languages, sizes and times", () => {
 test("shows how long a scan takes", () => {
   const show = (left) => progress({ done: 439, total: 1156, left }).replaceAll("\u00a0", " ")
   assert.equal(progress({ done: 0, total: 0 }), "Looking for files")
+  assert.equal(progress({ done: 0, total: 1156 }), "Looking for files")
   assert.equal(show(), "439 of 1,156 files")
   assert.equal(show(20), "439 of 1,156 files, under a minute left")
   assert.equal(show(300), "439 of 1,156 files, about 5 minutes left")

@@ -28,7 +28,7 @@ export const count = (n, word) => `${n.toLocaleString("en")} ${word}${n === 1 ? 
 export const capital = (text) => text[0].toUpperCase() + text.slice(1)
 
 export function progress({ done, total, left }) {
-  if (!total) return "Looking for files"
+  if (!done) return "Looking for files"
   const time = left === undefined ? "" : left < 60 ? "under a minute left"
     : left < 5400 ? `about ${count(Math.round(left / 60), "minute")} left` : `about ${count(Math.round(left / 3600), "hour")} left`
   // On phones it may only break between the two
