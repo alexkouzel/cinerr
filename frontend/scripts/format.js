@@ -18,6 +18,12 @@ export function ago(seconds) {
   return unit ? new Intl.RelativeTimeFormat("en").format(-Math.floor(seconds / length), unit) : "just now"
 }
 
+// Never 0% or 100% when it isn't exactly that
+export function percent(share) {
+  if (share > 0 && share < .01) return "<1%"
+  return share > .99 && share < 1 ? ">99%" : `${Math.round(share * 100)}%`
+}
+
 export const count = (n, word) => `${n.toLocaleString("en")} ${word}${n === 1 ? "" : "s"}`
 export const capital = (text) => text[0].toUpperCase() + text.slice(1)
 

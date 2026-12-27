@@ -1,6 +1,6 @@
 import { columns, map, parts, plain, ranking, shares, split } from "../charts.js"
 import { by, common, sum } from "../files.js"
-import { capital, count, size, time } from "../format.js"
+import { capital, count, percent, size, time } from "../format.js"
 import { escape, icon } from "../html.js"
 import { arrange, layout } from "../layout.js"
 import { state, TIPS } from "../state.js"
@@ -66,7 +66,7 @@ function blocks() {
 
   const subtitles = common(files.flatMap((f) => f.subtitles)).map((value) => {
     const n = files.filter((f) => f.subtitles.includes(value)).length
-    return { name: value, text: filesAnd(n, `${Math.round(n / files.length * 100)}%`), share: n / files.length, data: only("subtitles", value) }
+    return { name: value, text: filesAnd(n, escape(percent(n / files.length))), share: n / files.length, data: only("subtitles", value) }
   })
 
   const titles = by(files, "id").map(([id, list]) => ({
