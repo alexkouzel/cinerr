@@ -1,12 +1,12 @@
-![Cinerr: get to know your media library](.github/pictures/banner.png)
+![The overview of a library in Cinerr](.github/pictures/overview.png)
 
 Cinerr looks through your movies and shows, and tells you what you have: their quality, languages and years,
 what takes longest to watch, what fills up the disk, and how to get some space back.
 It never changes your files. **[Try it with demo data](https://alexkouzel.github.io/cinerr/)**
 
-| See what you have | Look inside every file |
+| Find what you look for | Look inside every file |
 |---|---|
-| ![Folders and titles by size](.github/pictures/space.png) | ![Size of the video and of each audio language](.github/pictures/file.png) |
+| ![A list of all titles with their quality and size](.github/pictures/library.png) | ![Size of the video and of each audio language](.github/pictures/details.png) |
 
 It scans once a day, and reads only new and changed files again.
 
