@@ -1,5 +1,5 @@
 import { by, common, sum } from "../files.js"
-import { capital, count, size, time } from "../format.js"
+import { capital, count, size } from "../format.js"
 import { bar, escape, icon } from "../html.js"
 import { state, TIPS } from "../state.js"
 
@@ -35,18 +35,19 @@ export function overview() {
   const all = sum(files, "size")
   const only = (key, value) => `data-only="${key}" data-value="${escape(value)}"`
 
-  const sizes = (key) => by(files, key).map(([value, list]) =>
-    ({ name: capital(value), text: size(sum(list, "size")), share: sum(list, "size") / all, data: only(key, value) }))
+  const filesAnd = (n, text) => `${count(n, "file")}, ${text}`
+
+  const sizes = (key) => by(files, key).map(([value, list]) => {
+    const bytes = sum(list, "size")
+    return { name: capital(value), text: filesAnd(list.length, size(bytes)), share: bytes / all, data: only(key, value) }
+  })
 
   const groups = by(files, "id").map(([id, list]) =>
     ({ name: list[0].title, list, size: sum(list, "size"), length: sum(list, "length"), data: `data-title="${escape(id)}"` }))
-  const compare = (list, value, text) => {
-    const most = Math.max(...list.map(value))
-    return list.map((g) => ({ ...g, text: text(value(g)), share: value(g) / most || 0 }))
-  }
   const titles = groups.map((g) => ({ ...g, text: size(g.size), share: g.size / all }))
-  const dense = compare(groups.filter((g) => g.length > 900), (g) => g.size / g.length * 3600, (n) => `${size(n)} per hour`) // no short clips
-  const long = compare(groups, (g) => g.length, time)
+  const hourly = groups.filter((g) => g.length > 900).map((g) => ({ ...g, rate: g.size / g.length * 3600 })) // no short clips
+  const most = Math.max(...hourly.map((g) => g.rate))
+  const dense = hourly.map((g) => ({ ...g, text: `${size(g.rate)} per hour`, share: g.rate / most }))
   const mixed = groups.filter((g) => new Set(g.list.map((f) => f.resolution)).size > 1).map((g) => {
     const [usual] = common(g.list.map((f) => f.resolution))
     const n = g.list.filter((f) => f.resolution === usual).length
@@ -57,7 +58,11 @@ export function overview() {
   const tracks = files.flatMap((f) => f.tracks)
   const audio = (key, filter) => by(tracks, key).map(([value, list]) => {
     const bytes = sum(list, "size")
-    return { name: value, text: bytes ? size(bytes) : "unknown size", share: bytes / sum(tracks, "size") || 0, data: only(filter, value) }
+    const n = files.filter((f) => f[filter].includes(value)).length
+    return {
+      name: value, text: filesAnd(n, bytes ? size(bytes) : "unknown size"),
+      share: bytes / sum(tracks, "size") || 0, data: only(filter, value),
+    }
   })
 
   // They take almost no space, so this counts the files
@@ -66,11 +71,10 @@ export function overview() {
     return { name: value, text: count(n, "file"), share: n / files.length, data: only("subtitles", value) }
   })
 
-  const tips = Object.entries(TIPS).map(([key, tip]) => {
-    const found = files.filter((f) => f[key] > 0)
-    return found.length ? `<button data-tip="${key}">${icon(tip.icon)}<span>${tip.text(found.length)}</span>
-      <b>≈ ${size(sum(found, key))}</b>${icon("right")}</button>` : ""
-  }).join("")
+  const tips = Object.entries(TIPS).map(([key, tip]) => ({ key, tip, bytes: sum(files, key) }))
+    .filter((t) => t.bytes).sort((a, b) => b.bytes - a.bytes).map(({ key, tip, bytes }) => `<button data-tip="${key}">
+      ${icon(tip.icon)}<span>${tip.text(files.filter((f) => f[key]).length)}<small>${tip.details}</small></span>
+      <b>${tip.exact ? "" : "≈ "}${size(bytes)}</b>${icon("right")}</button>`).join("")
 
   return `
     <div class="numbers">
@@ -81,16 +85,13 @@ export function overview() {
     ${split(all, sum(files, "video"), sum(tracks, "size"))}
     ${tips && `<h2>Save space</h2><div class="panel tips">${tips}</div>`}
     <h2>What takes space</h2>
-    <div class="cards">${card("Folder", sizes("folder"))}${card("Largest", titles, "data-all")}</div>
-    <h2>Worth a look</h2>
     <div class="cards">
-      ${card("Largest for their length", dense, "")}${card("Longest to watch", long, "")}
-      ${card("Mixed resolutions", mixed)}
+      ${card("Folder", sizes("folder"))}${card("Largest", titles, "data-all")}${card("Largest for their length", dense, "")}
     </div>
     <h2>Video</h2>
     <div class="cards">
       ${card("Resolution", sizes("resolution"))}${card("Format", sizes("format"))}
-      ${files.some((f) => f.hdr !== "SDR") ? card("HDR", sizes("hdr")) : ""}
+      ${files.some((f) => f.hdr !== "SDR") ? card("HDR", sizes("hdr")) : ""}${card("Mixed resolutions", mixed)}
     </div>
     <h2>Audio and subtitles</h2>
     <div class="cards">

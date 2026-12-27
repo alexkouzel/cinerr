@@ -1,7 +1,7 @@
 import { by, common, sum } from "../files.js"
 import { capital, count, size } from "../format.js"
 import { escape, icon } from "../html.js"
-import { FILTERS, matches, state } from "../state.js"
+import { FILTERS, matches, state, TIPS } from "../state.js"
 import { chosen, row, table, tabs } from "../table.js"
 
 export function library() {
@@ -16,7 +16,7 @@ export function library() {
       ? row(show ? "tv" : "film", first.title, list, `data-title="${escape(id)}"`, count(list.length, show ? "episode" : "file"))
       : row("film", first.title, list, `data-file="${escape(first.path)}"`)
   })
-  const total = state.tip ? `≈ ${size(sum(found, state.tip))} could be saved` : size(sum(found, "size"))
+  const total = state.tip ? `${TIPS[state.tip].exact ? "" : "≈ "}${size(sum(found, state.tip))} could be saved` : size(sum(found, "size"))
 
   return `
     <div class="title"><h1>Library</h1><p class="muted">${count(rows.length, "title")}, ${total}</p></div>

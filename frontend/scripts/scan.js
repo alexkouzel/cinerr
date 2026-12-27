@@ -1,6 +1,6 @@
 // Loads the files, and again after every scan
 
-import { read } from "./files.js"
+import { findCopies, read } from "./files.js"
 import { ago, progress } from "./format.js"
 import { $ } from "./html.js"
 import { state } from "./state.js"
@@ -13,7 +13,7 @@ export async function update(draw) {
     const before = state.scan
     const scan = state.scan = await (await fetch("api/scan")).json()
     if (scan.scanned !== before.scanned) {
-      state.files = (await (await fetch("api/library")).json()).files.map(read)
+      state.files = findCopies((await (await fetch("api/library")).json()).files.map(read))
       draw()
     } else if (!state.files.length) draw()
     $("#status").textContent = !state.files.length ? "" // the page shows it

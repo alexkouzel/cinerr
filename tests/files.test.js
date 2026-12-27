@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { language, place, read, resolution } from "../frontend/scripts/files.js"
+import { findCopies, language, place, read, resolution } from "../frontend/scripts/files.js"
 import { ago, progress, size, time } from "../frontend/scripts/format.js"
 
 const track = (language, format, size) => ({ language, format, channels: 6, size })
@@ -25,18 +25,33 @@ test("wide movies keep their resolution", () => {
   assert.equal(resolution(720, 576), "480p")
 })
 
-test("only AVC videos could become smaller", () => {
-  assert.equal(read(file({ format: "AVC" })).hevc, 450)
-  assert.equal(read(file({})).hevc, 0)
+test("only large AVC videos could become smaller", () => {
+  const video = (format, video) => read(file({ format, video, size: video, length: 8 })).hevc
+  assert.equal(video("AVC", 10e6), 3.5e6)
+  assert.equal(video("AVC", 2e6), 0)
+  assert.equal(video("HEVC", 10e6), 0)
 })
 
-test("extra tracks are all but the largest of each language", () => {
-  const found = read(file({ audio: [track("ru", "AC-3", 10), track("ru", "DTS", 100), track("en", "FLAC", 200)] }))
-  assert.equal(found.extra, 10)
-  assert.equal(found.opus, 50 + 150)
+test("finds audio that takes too much", () => {
+  const audio = (...audio) => read(file({ size: 1e6, length: 1, audio }))
+  const found = audio(track("ru", "AC-3", 1e5), track("ru", "DTS", 2e5), track("en", "FLAC", 3e5))
+  assert.equal(found.extra, 1e5)
+  assert.equal(found.opus, 2e5 + 3e5 - 2 * 48000)
   assert.deepEqual(found.audio, ["English", "Russian"])
   assert.deepEqual(found.sound, ["AC-3", "DTS", "FLAC"])
   assert.deepEqual(found.subtitles, ["None"])
+  assert.equal(audio(track("", "AC-3", 1e5), track("", "AC-3", 1e5)).extra, 0) // maybe two languages
+  assert.equal(audio(track("en", "AC-3", 1e5), track("en", "AC-3", 1e4)).extra, 0) // too little
+})
+
+test("finds duplicates", () => {
+  const copies = (...files) => findCopies(files.map((f) => read(file(f)))).map((f) => f.copy)
+  const one = "shows/Dark/Dark S01E01.mkv", other = "shows/Dark/Dark S01E01 x264.mkv"
+  assert.deepEqual(copies({ path: one, size: 5, length: 3000 }, { path: other, size: 9, length: 3010 }), [5, 0])
+  assert.deepEqual(copies({ path: one, size: 5, length: 3000 }, { path: other, size: 9, length: 1500 }), [0, 0])
+  assert.deepEqual(copies({ path: "movies/A/1.mkv", size: 5, length: 3000 }, { path: "movies/A/2.mkv", size: 9, length: 3000 }), [0, 0])
+  assert.deepEqual(copies({ path: "movies/A/1.mkv", size: 5, length: 3000, width: 1280, height: 720 },
+    { path: "movies/A/2.mkv", size: 9, length: 3000 }), [5, 0])
 })
 
 test("shows languages, sizes and times", () => {

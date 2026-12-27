@@ -23,9 +23,26 @@ export const FILTERS = {
   subtitles: "Subtitles",
 }
 export const TIPS = {
-  hevc: { icon: "film", name: "AVC to HEVC", text: (n) => `Convert ${count(n, "AVC video")} to HEVC` },
-  extra: { icon: "layers", name: "Extra audio tracks", text: (n) => `Remove extra audio tracks from ${count(n, "file")}` },
-  opus: { icon: "audio", name: "Large audio", text: (n) => `Convert DTS and lossless audio in ${count(n, "file")} to Opus` },
+  copy: {
+    icon: "copy", name: "Duplicates", exact: true,
+    text: (n) => `Delete ${count(n, "duplicate")}`,
+    details: "Keeps the largest file of every movie and episode",
+  },
+  extra: {
+    icon: "layers", name: "Extra audio tracks", exact: true,
+    text: (n) => `Remove extra audio tracks from ${count(n, "file")}`,
+    details: "Keeps the largest track of every language",
+  },
+  opus: {
+    icon: "audio", name: "Large audio",
+    text: (n) => `Convert DTS and lossless audio in ${count(n, "file")} to Opus`,
+    details: "Sounds the same, but loses Atmos, and some TVs can't play it",
+  },
+  hevc: {
+    icon: "film", name: "AVC to HEVC",
+    text: (n) => `Convert ${count(n, "AVC video")} to HEVC`,
+    details: "Takes long, and loses a little quality",
+  },
 }
 
 export const matches = (file) => (!state.tip || file[state.tip] > 0)

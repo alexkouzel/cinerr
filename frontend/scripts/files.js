@@ -47,9 +47,14 @@ export function place(path) {
   }
 }
 
-// About what converting would save: HEVC and Opus files are this much smaller
-const hevc = (file) => file.format === "AVC" ? file.video * .45 : 0
-const opus = (track) => LOSSLESS.includes(track.format) ? track.size * .75 : track.format === "DTS" ? track.size * .5 : 0
+// About what could be saved. HEVC is 25-50% smaller than AVC: https://trac.ffmpeg.org/wiki/Encode/H.265
+// Videos below 1.5 bits per pixel and second (3 Mb/s in 1080p) are small already, and would look worse
+const hevc = ({ format, video, length, width, height }) =>
+  format === "AVC" && video * 8 > length * width * height * 1.5 ? video * .35 : 0
+// Opus sounds the same with 64 kb/s for each channel: https://wiki.xiph.org/Opus_Recommended_Settings
+const opus = ({ format, size, channels }, length) =>
+  [...LOSSLESS, "DTS"].includes(format) ? Math.max(size - (channels || 6) * 8000 * length, 0) : 0
+const worth = (bytes, file) => bytes > file.size * .05 ? bytes : 0
 
 export function read(file) {
   const audio = file.audio.map((t) => ({
@@ -57,6 +62,7 @@ export function read(file) {
     language: language(t.language),
     text: `${t.format} ${CHANNELS[t.channels] ?? `${t.channels} channels`}`,
   }))
+  const known = audio.filter((t) => !["Unknown", "No language"].includes(t.language))
   const best = by(audio, "language").map(([, tracks]) => tracks.reduce((a, b) => b.size > a.size ? b : a))
   const unique = (list) => list.length ? [...new Set(list)].sort() : ["None"]
   return {
@@ -67,10 +73,24 @@ export function read(file) {
     sound: unique(audio.map((t) => t.format)),
     subtitles: unique(file.subtitles.map(language)),
     hdr: file.hdr || "SDR",
-    hevc: hevc(file),
-    extra: sum(audio, "size") - sum(best, "size"),
-    opus: best.reduce((n, t) => n + opus(t), 0),
+    hevc: worth(hevc(file), file),
+    extra: worth(sum(known, "size") - sum(best.filter((t) => known.includes(t)), "size"), file),
+    opus: worth(audio.filter((t) => !known.includes(t) || best.includes(t)).reduce((n, t) => n + opus(t, file.length), 0), file),
+    copy: 0,
   }
+}
+
+// The same episode, or the same movie in another resolution, more than once. The largest one stays
+export function findCopies(files) {
+  const same = files.map((f) => ({ file: f, key: `${f.title}/${f.season}/${f.episode}` }))
+  for (const [, group] of by(same, "key")) {
+    const [largest, ...others] = group.map((g) => g.file).sort((a, b) => b.size - a.size)
+    for (const f of others) {
+      const equal = Math.abs(f.length - largest.length) <= largest.length * .02
+      if (equal && (f.episode !== null || f.resolution !== largest.resolution)) f.copy = f.size
+    }
+  }
+  return files
 }
 
 // From most to least common
