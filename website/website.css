@@ -11,16 +11,15 @@ header a[target]:hover { color: var(--text) }
 .intro + main .numbers b { font-size: 20px; line-height: 28px; letter-spacing: -.01em }
 body:not([data-page=overview]) .intro { display: none }
 
-pre {
-  padding: 16px;
-  background: var(--background);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  font: 12px/20px ui-monospace, Menlo, monospace;
-  overflow-x: auto;
-}
+dialog p + .code { margin-top: 8px }
+.code { background: var(--background); border: 1px solid var(--line); border-radius: 8px; overflow: hidden }
+.code > div { display: flex; align-items: center; height: 40px; padding: 0 4px 0 16px; border-bottom: 1px solid var(--line) }
+.code > div > span { flex: 1; color: var(--muted); font-size: 12px }
+.code button { height: 32px; padding: 0 12px; background: none; border: 0; color: var(--muted); font-size: 12px }
+.code button:hover { color: var(--text) }
+pre { padding: 16px; font: 12px/20px ui-monospace, Menlo, monospace; overflow-x: auto }
+pre i { color: var(--muted); font-style: normal }
 pre b { color: var(--accent); font-weight: 400 }
-#copy { display: flex; margin-left: auto }
 
 @media (max-width: 640px) {
   .intro { padding: 32px 16px 0 }

@@ -22,17 +22,24 @@ document.querySelector("#start").insertAdjacentHTML("afterend", `
 document.querySelector("main").insertAdjacentHTML("beforebegin", `
   <div class="intro"><h1>Get to know your media library</h1><p>This is the app with demo data. Click around.</p></div>`)
 
+// The names are grey, and what to change stands out
+const colored = compose.replace(/^( *-?)([ \w]+:)(?= |$)/gm, "$1<i>$2</i>").replace("/path/to/your/media", "<b>$&</b>")
+
+const code = (name, text, html = text) => `<div class="code"><div><span>${name}</span>
+  <button data-copy="${text.replaceAll('"', "&quot;")}"><svg><use href="#copy"/></svg> <span>Copy</span></button></div><pre>${html}</pre></div>`
+
 document.querySelector("#install").onclick = () => {
   dialog.innerHTML = `
-    <div class="top"><h2>Install</h2>
-      <button class="close" data-close aria-label="Close"><svg><use href="#x"/></svg></button>
-      <p class="muted">Set the path to your media, then open port 8080.</p></div>
-    <pre>${compose.replace("/path/to/your/media", "<b>$&</b>")}</pre>
-    <button class="primary" id="copy">Copy</button>`
+    <div class="top"><h2>Install with Docker</h2>
+      <button class="close" data-close aria-label="Close"><svg><use href="#x"/></svg></button></div>
+    <p>Save this file, with the path to your movies and shows:</p>
+    ${code("compose.yaml", compose, colored)}
+    <p>Start it in the same folder, then open port 8080:</p>
+    ${code("Terminal", "docker compose up -d")}`
   dialog.showModal()
   dialog.focus()
-  document.querySelector("#copy").onclick = async ({ target }) => {
-    await navigator.clipboard.writeText(compose)
-    target.textContent = "Copied"
+  for (const button of dialog.querySelectorAll("[data-copy]")) button.onclick = async () => {
+    await navigator.clipboard.writeText(button.dataset.copy)
+    button.querySelector("span").textContent = "Copied"
   }
 }
