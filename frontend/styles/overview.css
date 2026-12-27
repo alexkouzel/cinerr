@@ -106,7 +106,6 @@
 @media (max-width: 640px) {
   .numbers { gap: 16px }
   .numbers b { font-size: 24px; line-height: 32px }
-  .heading [data-edit] span { display: none }
   .blocks { gap: 16px; margin-top: 32px }
   .blocks .panel { padding: 16px 0 8px }
   .blocks.editing .panel { padding: 8px }
