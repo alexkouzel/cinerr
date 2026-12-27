@@ -75,7 +75,7 @@ function blocks() {
   }))
   const hourly = titles.filter((t) => t.length > 900).map((t) => { // no short clips
     const rate = t.size / t.length * 3600
-    return { ...t, text: `${size(rate)}/h`, share: rate }
+    return { ...t, text: size(rate), share: rate }
   })
   const mixed = titles.filter((t) => new Set(t.list.map((f) => f.resolution)).size > 1).map((t) => {
     const [usual] = common(t.list.map((f) => f.resolution))
@@ -93,7 +93,7 @@ function blocks() {
     "Audio format": tracks.length && parts("Audio format", audio("format", "sound")),
     "Subtitles": shares("Subtitles", subtitles),
     "HDR": files.some((f) => f.hdr !== "SDR") && parts("HDR", sizes("hdr")),
-    "Largest for their length": ranking(hourly),
+    "Size per hour": ranking(hourly),
     "Mixed resolutions": plain("Mixed resolutions", mixed),
   }
 }
