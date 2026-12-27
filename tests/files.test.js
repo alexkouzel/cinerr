@@ -1,6 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import { findCopies, language, place, read, resolution } from "../frontend/scripts/files.js"
+import { treemap } from "../frontend/scripts/treemap.js"
 import { ago, progress, size, time } from "../frontend/scripts/format.js"
 
 const track = (language, format, size) => ({ language, format, channels: 6, size })
@@ -68,4 +69,18 @@ test("shows how long a scan takes", () => {
   assert.equal(show(20), "439 of 1,156 files, under a minute left")
   assert.equal(show(300), "439 of 1,156 files, about 5 minutes left")
   assert.equal(show(7000), "439 of 1,156 files, about 2 hours left")
+})
+
+test("finds the decade", () => {
+  assert.equal(read(file({ path: "movies/Dune (1984)/a.mkv" })).decade, "1980s")
+  assert.equal(read(file({ path: "movies/Dune/a.mkv" })).decade, "Unknown")
+})
+
+test("a tile is as large as its size", () => {
+  const tiles = treemap([1, 6, 3, 0, 2].map((size) => ({ size })), 0, 0, 120, 100)
+  assert.equal(tiles.length, 4)
+  for (const t of tiles) {
+    assert.ok(Math.abs(t.width * t.height - t.size * 1000) < .01)
+    assert.ok(t.x >= 0 && t.y >= 0 && t.x + t.width < 120.01 && t.y + t.height < 100.01)
+  }
 })

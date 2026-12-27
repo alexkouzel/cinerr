@@ -13,7 +13,13 @@ Heights: 48 rows, 40 controls, 32 small ones
   --line: #2d2a27;
   --text: #eceae6;
   --muted: #9c958c;
-  --accent: #e8833a;
+  --accent: #e8833a; /* buttons, what is selected, and the first color of a chart */
+  /* Only for charts, in this order. Also easy to tell apart when color-blind */
+  --blue: #3f82d0;
+  --yellow: #edd282;
+  --purple: #a9548f;
+  --green: #52b496;
+  --grey: #55504a; /* everything else */
 }
 *, ::before { box-sizing: border-box; margin: 0 }
 [hidden] { display: none !important }

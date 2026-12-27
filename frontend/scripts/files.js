@@ -64,9 +64,12 @@ export function read(file) {
   }))
   const known = audio.filter((t) => !["Unknown", "No language"].includes(t.language))
   const best = by(audio, "language").map(([, tracks]) => tracks.reduce((a, b) => b.size > a.size ? b : a))
+  const where = place(file.path)
+  const year = where.title.match(/\(((?:19|20)\d\d)\)/)?.[1]
   const unique = (list) => list.length ? [...new Set(list)].sort() : ["None"]
   return {
-    ...file, ...place(file.path),
+    ...file, ...where,
+    decade: year ? `${year.slice(0, 3)}0s` : "Unknown",
     resolution: resolution(file.width, file.height),
     tracks: audio,
     audio: unique(audio.map((t) => t.language)),

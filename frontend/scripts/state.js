@@ -11,7 +11,8 @@ export const state = {
   sort: "size",
   episodes: "name", // how they are sorted
   menu: false,
-  open: [], // cards that show everything
+  open: [], // blocks that show everything
+  editing: false,
 }
 
 export const FILTERS = {
@@ -21,6 +22,7 @@ export const FILTERS = {
   audio: "Audio",
   sound: "Audio format",
   subtitles: "Subtitles",
+  decade: "Released",
 }
 export const TIPS = {
   copy: {
