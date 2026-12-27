@@ -1,5 +1,5 @@
 import { columns, map, parts, plain, ranking, shares, split } from "../charts.js"
-import { by, common, missing, sum } from "../files.js"
+import { by, common, sum } from "../files.js"
 import { capital, count, size, time } from "../format.js"
 import { escape, icon } from "../html.js"
 import { arrange, layout } from "../layout.js"
@@ -87,10 +87,6 @@ function blocks() {
     const length = sum(t.list.filter((f) => !f.copy), "length")
     return { ...t, text: time(length), share: length }
   })
-  const gaps = missing(files).map((s) => ({
-    name: s.title, share: s.count, data: `data-title="${escape(s.id)}"`,
-    text: `S${s.season} ${s.gaps.length > 2 ? count(s.count, "episode") : s.gaps.join(", ")}`,
-  }))
 
   return {
     "Save space": tips(files),
@@ -104,7 +100,6 @@ function blocks() {
     "HDR": files.some((f) => f.hdr !== "SDR") && parts("HDR", sizes("hdr")),
     "Size per hour": ranking(hourly),
     "Longest to watch": ranking(longest),
-    "Missing episodes": plain("Missing episodes", gaps),
     "Mixed resolutions": plain("Mixed resolutions", mixed),
   }
 }
