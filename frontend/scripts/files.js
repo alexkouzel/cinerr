@@ -85,8 +85,7 @@ export function read(file) {
   }
 }
 
-// The same episode, or the same movie in another resolution, more than once. The largest one stays
-// Without episode numbers, several in the same resolution are probably different episodes
+// Marks all copies but the largest
 export function findCopies(files) {
   const same = files.map((f) => ({ file: f, key: `${f.title}/${f.season}/${f.episode}` }))
   for (const [, group] of by(same, "key")) {
