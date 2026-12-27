@@ -73,6 +73,7 @@ nav a {
 nav a:hover { color: var(--text) }
 nav a.current { color: var(--text); border-color: var(--accent) }
 [data-page=welcome] nav a { display: none }
+[data-page=welcome] #start:disabled { visibility: hidden } /* the page shows the scan */
 button:disabled { background: none; border-color: var(--line); color: var(--muted); cursor: default }
 button:disabled svg { animation: turn 1s linear infinite }
 @keyframes turn { to { rotate: 1turn } }
