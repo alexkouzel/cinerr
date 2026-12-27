@@ -20,7 +20,7 @@ document.querySelector("#start").insertAdjacentHTML("afterend", `
   <button class="primary" id="install">Install</button>`)
 
 document.querySelector("main").insertAdjacentHTML("beforebegin", `
-  <div class="intro"><h1>See what fills up your media library</h1><p>This is the app with demo data. Click around.</p></div>`)
+  <div class="intro"><h1>Get to know your media library</h1><p>This is the app with demo data. Click around.</p></div>`)
 
 document.querySelector("#install").onclick = () => {
   dialog.innerHTML = `
