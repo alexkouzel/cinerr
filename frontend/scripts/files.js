@@ -85,14 +85,15 @@ export function read(file) {
   }
 }
 
-// The same episode, or the same movie in another resolution, more than once. The largest one stays
+// Keeps the largest copy, marks the others
 export function findCopies(files) {
   const same = files.map((f) => ({ file: f, key: `${f.title}/${f.season}/${f.episode}` }))
   for (const [, group] of by(same, "key")) {
     const [largest, ...others] = group.map((g) => g.file).sort((a, b) => b.size - a.size)
+    const resolutions = new Set(group.map((g) => g.file.resolution))
     for (const f of others) {
       const equal = f.length && Math.abs(f.length - largest.length) <= largest.length * .02
-      if (equal && (f.episode !== null || f.resolution !== largest.resolution)) f.copy = f.size
+      if (equal && (f.episode !== null || resolutions.size === group.length)) f.copy = f.size
     }
   }
   return files

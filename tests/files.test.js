@@ -62,6 +62,12 @@ test("finds duplicates", () => {
   assert.deepEqual(copies({ path: one, size: 5, length: 0 }, { path: other, size: 9, length: 0 }), [0, 0]) // not known
 })
 
+test("different episodes without a number aren't duplicates", () => {
+  const episode = (name, height, size) => read(file({ path: `anime/Naruto/Naruto - ${name}.mkv`, width: height * 16 / 9, height, size, length: 1440 }))
+  const files = findCopies([episode("001 [1080p]", 1080, 9), episode("002 [720p]", 720, 5), episode("003 [720p]", 720, 4)])
+  assert.deepEqual(files.map((f) => f.copy), [0, 0, 0])
+})
+
 test("searches without case and accents", () => {
   assert.equal(simple("Amélie "), "amelie")
 })
