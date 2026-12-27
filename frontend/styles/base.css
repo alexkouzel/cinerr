@@ -57,8 +57,7 @@ button {
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px }
 
 /* Everything appears at once, when it's loaded */
-body > :not(#toast) { transition: opacity .2s }
-body:not([data-page]) > :not(#toast) { opacity: 0 }
+body:not([data-page]) > :not(#toast) { visibility: hidden }
 
 /* Top */
 header { background: var(--surface); border-bottom: 1px solid var(--line) }
