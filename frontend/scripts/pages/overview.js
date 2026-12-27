@@ -1,6 +1,6 @@
 import { columns, map, parts, plain, ranking, shares, split } from "../charts.js"
-import { by, common, sum } from "../files.js"
-import { capital, count, size } from "../format.js"
+import { by, common, missing, sum } from "../files.js"
+import { capital, count, size, time } from "../format.js"
 import { escape, icon } from "../html.js"
 import { arrange, layout } from "../layout.js"
 import { state, TIPS } from "../state.js"
@@ -22,7 +22,7 @@ export function overview() {
 
 const editing = (hidden) => `<div class="heading"><div><h1>Edit overview</h1><p class="muted">Drag to move</p></div>
     <button data-reset>Reset</button><button data-edit class="main">Done</button></div>
-  ${hidden.length ? `<div class="chosen">${hidden.map((name) =>
+  ${hidden.length ? `<h2>Hidden blocks</h2><div class="chosen">${hidden.map((name) =>
     `<button data-show="${name}">${name} ${icon("plus")}</button>`).join("")}</div>` : ""}`
 
 function numbers() {
@@ -83,6 +83,15 @@ function blocks() {
     return { ...t, text: `${n} of ${t.list.length} in ${usual}`, share: n / t.list.length }
   })
 
+  const longest = titles.map((t) => {
+    const length = sum(t.list.filter((f) => !f.copy), "length")
+    return { ...t, text: time(length), share: length }
+  })
+  const gaps = missing(files).map((s) => ({
+    name: s.title, share: s.count, data: `data-title="${escape(s.id)}"`,
+    text: `S${s.season} ${s.gaps.length > 2 ? count(s.count, "episode") : s.gaps.join(", ")}`,
+  }))
+
   return {
     "Save space": tips(files),
     "Titles by size": map(folders(titles, only)),
@@ -94,6 +103,8 @@ function blocks() {
     "Subtitles": shares("Subtitles", subtitles),
     "HDR": files.some((f) => f.hdr !== "SDR") && parts("HDR", sizes("hdr")),
     "Size per hour": ranking(hourly),
+    "Longest to watch": ranking(longest),
+    "Missing episodes": plain("Missing episodes", gaps),
     "Mixed resolutions": plain("Mixed resolutions", mixed),
   }
 }
@@ -111,7 +122,8 @@ function folders(titles, only) {
     const others = { name: `${rest.length} more`, size: sum(rest, "size"), data: only("folder", folder) }
     return {
       name: capital(folder), color, size: sum(list, "size"), data: only("folder", folder),
-      text: count(list.reduce((n, t) => n + t.list.length, 0), "file"), titles: [...list.slice(0, TILES), others],
+      text: `${count(list.reduce((n, t) => n + t.list.length, 0), "file")}, ${size(sum(list, "size"))}`,
+      titles: [...list.slice(0, TILES), others],
     }
   })
 }

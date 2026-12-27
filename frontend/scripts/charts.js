@@ -61,8 +61,7 @@ export function map(folders) {
       title="${escape(t.name)}, ${size(t.size)}" style="left: ${percent(t.x, width)}; top: ${percent(t.y, height)};
       width: ${percent(t.width, width)}; height: ${percent(t.height, height)}">
       <b>${escape(t.name)}</b><span>${size(t.size)}</span></button>`).join("")}</div>
-    <div class="names">${folders.map((f) => `<button ${f.data}><i class="${color(f.color)}"></i>
-      <span>${escape(f.name)}</span><b>${size(f.size)}</b> ${f.text}</button>`).join("")}</div>`
+    <div class="folders">${folders.map((f) => line(f, `<i class="${color(f.color)}"></i>`)).join("")}</div>`
 }
 
 // Only names that fit are readable

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { findCopies, language, place, read, resolution } from "../frontend/scripts/files.js"
+import { findCopies, language, missing, place, read, resolution } from "../frontend/scripts/files.js"
 import { treemap } from "../frontend/scripts/treemap.js"
 import { ago, progress, size, time } from "../frontend/scripts/format.js"
 
@@ -17,6 +17,14 @@ test("finds the title, season and episode", () => {
   assert.deepEqual(find("shows/Dark/Dark - s01e02-e03.mkv"), ["shows", "Dark", 1, 2, "Episode 2-3"])
   assert.deepEqual(find("shows/Dark/Dark 1x02.mkv"), ["shows", "Dark", 1, 2, "Episode 2"])
   assert.deepEqual(find("shows/Dark/Specials/Dark S00E01.mkv"), ["shows", "Dark", 0, 1, "Episode 1"])
+})
+
+test("finds missing episodes", () => {
+  const find = (...names) => missing(names.map((name) => place(`shows/Dark/Dark ${name}.mkv`))).map((s) => [s.season, s.count, ...s.gaps])
+  assert.deepEqual(find("S01E05", "S01E01", "S01E02", "S01E09", "S01E10", "S01E11"), [[1, 5, "E3-4", "E6-8"]])
+  assert.deepEqual(find("S01E01-E03", "S01E04-05", "S01E06E07E08", "S01E09.S01E10", "S01E11-1080p", "S01E12"), [])
+  assert.deepEqual(find("S01E13", "S01E14", "S02E01", "S02E03"), [[2, 1, "E2"]])
+  assert.deepEqual(find("S00E01", "S00E03", "S2024E0105", "S2024E0301", "Extras"), [])
 })
 
 test("wide movies keep their resolution", () => {

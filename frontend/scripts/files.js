@@ -31,6 +31,8 @@ export function resolution(width, height) {
 }
 
 const IDS = / *[[{](tvdb|tmdb|imdb)[^\]}]*[\]}]/gi // such as [tvdbid-1234], for other apps
+// S01E01, S01E01-E03, S01E01-03, S01E01E02E03 or S01E01.S01E02
+const EPISODES = /\bS(\d+) ?E(\d+)(?:(?:[-. ]?(?:S\d+)?E|-(?=\d\d\b))(\d+))*/i
 
 // movies/Title/file.mkv, shows/Title/Season 1/Title S01E02.mkv or movies/file.mkv
 export function place(path) {
@@ -38,11 +40,12 @@ export function place(path) {
   const name = parts.at(-1).replace(/\.\w+$/, "")
   const folder = parts.length > 1 ? parts[0] : "Other"
   const title = (parts.length > 2 ? parts[1] : name).replace(IDS, "")
-  const [, season, episode, last] = name.match(/\bS(\d+) ?E(\d+)(?:-?E(\d+))?/i) ?? name.match(/\b(\d{1,2})x(\d{2,3})\b/) ?? []
+  const [, season, episode, last] = name.match(EPISODES) ?? name.match(/\b(\d{1,2})x(\d{2,3})\b/) ?? []
   return {
     folder, title, id: parts.length > 2 ? `${folder}/${parts[1]}` : path,
     season: season ? Number(season) : null,
     episode: episode ? Number(episode) : null,
+    last: episode ? Number(last ?? episode) : null,
     name: episode ? `Episode ${Number(episode)}${last ? `-${Number(last)}` : ""}` : name,
   }
 }
@@ -94,6 +97,23 @@ export function findCopies(files) {
     }
   }
   return files
+}
+
+// Episodes missing between the ones that are there. Never specials, and never most of a season: its numbers may be dates
+export function missing(files) {
+  const seasons = by(files.filter((f) => f.season).map((f) => ({ ...f, key: `${f.id}/${f.season}` })), "key")
+  return seasons.map(([, list]) => {
+    const gaps = []
+    let count = 0, next = Infinity
+    for (const { episode, last } of list.sort((a, b) => a.episode - b.episode)) {
+      if (episode > next) {
+        gaps.push(episode - next > 1 ? `E${next}-${episode - 1}` : `E${next}`)
+        count += episode - next
+      }
+      next = Math.max(next === Infinity ? 0 : next, last + 1)
+    }
+    return { id: list[0].id, title: list[0].title, season: list[0].season, gaps, count, there: list.length }
+  }).filter((s) => s.count && s.count <= s.there)
 }
 
 // From most to least common

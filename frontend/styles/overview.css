@@ -8,7 +8,7 @@
 .heading { display: flex; gap: 8px; align-items: start }
 .heading > :first-child { flex: 1 }
 .heading .main { background: var(--accent); border-color: var(--accent); color: var(--background) }
-.heading + .chosen { margin: 24px 0 0 }
+.heading + h2 { margin: 24px 0 8px }
 .numbers { display: flex; gap: 48px }
 .numbers small { color: var(--muted); font-size: 16px; font-weight: 500; line-height: 1 }
 .numbers span { display: block }
@@ -72,11 +72,7 @@
 .map .small * { display: none }
 .map b { font-weight: 500 }
 .map span { font-weight: 400; opacity: .8 }
-.map + .names { gap: 0 8px; margin: 0 8px }
-.map + .names button { max-width: 100%; height: 32px; padding: 0 8px; gap: 4px; background: none; border: 0; color: inherit; font-weight: 400 }
-.map + .names span { overflow: hidden; text-overflow: ellipsis }
-.map + .names button:hover { background: var(--raised) }
-.map + .names i { flex: none; margin-right: 4px }
+.folders { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)) }
 
 .columns { display: flex; margin: 16px 16px 8px }
 .columns button {
