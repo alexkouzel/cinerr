@@ -6,6 +6,19 @@ import { $ } from "./html.js"
 import { state } from "./state.js"
 
 let timer
+let problem = ""
+let hiding
+
+// Only once for the same problem, as update() runs all the time
+function toast(text) {
+  if (text === problem) return
+  problem = text
+  clearTimeout(hiding)
+  $("#toast").classList.toggle("shown", text !== "")
+  if (!text) return
+  $("#toast").textContent = text
+  hiding = setTimeout(() => $("#toast").classList.remove("shown"), 6000)
+}
 
 export async function update(draw) {
   clearTimeout(timer)
@@ -15,12 +28,11 @@ export async function update(draw) {
     if (changed) state.files = findCopies((await (await fetch("api/library")).json()).files.map(read))
     state.scan = scan // only now, to try again if loading the files failed
     if (changed || !state.files.length) draw()
-    $("#status").innerHTML = !state.files.length ? "" // the page shows it
-      : scan.running ? progress(scan)
-      : scan.error ? "Scan failed" : `<span class="ago">Scanned ${ago(Date.now() / 1000 - scan.scanned)}</span>`
-    $("#status").title = scan.error
+    $("#status").textContent = !state.files.length ? "" // the page shows it
+      : scan.running ? progress(scan) : `Scanned ${ago(Date.now() / 1000 - scan.scanned)}`
+    toast(scan.error && state.files.length ? `Scan failed: ${scan.error}` : "")
   } catch {
-    $("#status").textContent = "No connection"
+    toast("No connection")
   }
   $("#start").disabled = state.scan.running
   timer = setTimeout(() => update(draw), state.scan.running ? 1000 : 60000)
@@ -28,6 +40,7 @@ export async function update(draw) {
 
 export async function start(draw) {
   $("#start").disabled = true
+  toast("")
   await fetch("api/scan", { method: "POST" }).catch(() => {}) // update() shows it
   update(draw)
 }
