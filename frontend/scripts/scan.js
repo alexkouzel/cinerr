@@ -15,9 +15,9 @@ export async function update(draw) {
     if (changed) state.files = findCopies((await (await fetch("api/library")).json()).files.map(read))
     state.scan = scan // only now, to try again if loading the files failed
     if (changed || !state.files.length) draw()
-    $("#status").textContent = !state.files.length ? "" // the page shows it
+    $("#status").innerHTML = !state.files.length ? "" // the page shows it
       : scan.running ? progress(scan)
-      : scan.error ? "Scan failed" : `Scanned ${ago(Date.now() / 1000 - scan.scanned)}`
+      : scan.error ? "Scan failed" : `<span class="ago">Scanned ${ago(Date.now() / 1000 - scan.scanned)}</span>`
     $("#status").title = scan.error
   } catch {
     $("#status").textContent = "No connection"
