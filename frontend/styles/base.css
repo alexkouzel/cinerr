@@ -129,12 +129,13 @@ main > h2 { margin: 48px 0 16px }
   border-radius: 8px;
   box-shadow: 0 8px 24px #0008;
   overflow-wrap: anywhere;
-  translate: 0 16px;
-  opacity: 0;
   visibility: hidden;
-  transition: .2s;
 }
-#toast.shown { translate: 0; opacity: 1; visibility: visible }
+#toast:not(:empty) { animation: toast 6s }
+@keyframes toast {
+  0%, 100% { opacity: 0; translate: 0 16px; visibility: visible }
+  3%, 97% { opacity: 1; translate: 0; visibility: visible }
+}
 
 /* The first scan */
 .welcome { max-width: 320px; margin: 96px auto; text-align: center }

@@ -6,19 +6,6 @@ import { $ } from "./html.js"
 import { state } from "./state.js"
 
 let timer
-let problem = ""
-let hiding
-
-// Only once for the same problem, as update() runs all the time
-function toast(text) {
-  if (text === problem) return
-  problem = text
-  clearTimeout(hiding)
-  $("#toast").classList.toggle("shown", text !== "")
-  if (!text) return
-  $("#toast").textContent = text
-  hiding = setTimeout(() => $("#toast").classList.remove("shown"), 6000)
-}
 
 export async function update(draw) {
   clearTimeout(timer)
@@ -31,9 +18,9 @@ export async function update(draw) {
     $("#status").textContent = !state.files.length ? "" // the page shows it
       : !scan.running ? `Scanned ${ago(Date.now() / 1000 - scan.scanned)}`
       : scan.left === undefined ? "Scanning" : progress(scan) // most are over in a second
-    toast(scan.error && state.files.length ? `Scan failed: ${scan.error}` : "")
+    $("#toast").textContent = scan.error && state.files.length ? `Scan failed: ${scan.error}` : ""
   } catch {
-    toast("No connection")
+    $("#toast").textContent = "No connection"
   }
   $("#start").disabled = state.scan.running
   timer = setTimeout(() => update(draw), state.scan.running ? 1000 : 60000)
@@ -43,7 +30,7 @@ export async function start(draw) {
   clearTimeout(timer)
   $("#start").disabled = true
   if (state.files.length) $("#status").textContent = "Scanning"
-  toast("")
+  $("#toast").textContent = "" // to show the same error again
   await fetch("api/scan", { method: "POST" }).catch(() => {}) // update() shows it
   timer = setTimeout(() => update(draw), 1000) // or a quick scan would only flash
 }
