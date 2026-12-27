@@ -85,7 +85,7 @@ export function read(file) {
   }
 }
 
-// Marks all copies but the largest
+// Keeps the largest copy, marks the others
 export function findCopies(files) {
   const same = files.map((f) => ({ file: f, key: `${f.title}/${f.season}/${f.episode}` }))
   for (const [, group] of by(same, "key")) {
