@@ -40,8 +40,10 @@ export async function update(draw) {
 }
 
 export async function start(draw) {
+  clearTimeout(timer)
   $("#start").disabled = true
+  if (state.files.length) $("#status").textContent = "Scanning"
   toast("")
   await fetch("api/scan", { method: "POST" }).catch(() => {}) // update() shows it
-  update(draw)
+  timer = setTimeout(() => update(draw), 1000) // or a quick scan would only flash
 }
