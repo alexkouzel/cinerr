@@ -30,6 +30,7 @@ body {
   font: 14px/20px Inter, system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
 }
 svg {
   width: 16px;
@@ -50,9 +51,9 @@ a { color: inherit; text-decoration: none }
 button {
   display: inline-flex; flex: none; align-items: center; gap: 8px; height: 40px; padding: 0 16px;
   background: var(--raised); border: 1px solid var(--line); border-radius: 6px;
-  color: var(--text); font: inherit; font-weight: 500; white-space: nowrap; cursor: pointer;
+  color: var(--text); font: inherit; font-weight: 500; white-space: nowrap; cursor: pointer; user-select: none; -webkit-user-select: none;
 }
-button:hover { border-color: var(--muted) }
+@media (hover: hover) { button:hover { border-color: var(--muted) } } /* on phones it would stay after a tap */
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px }
 
 /* Top */
