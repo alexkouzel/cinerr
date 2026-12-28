@@ -3,7 +3,7 @@ name: image
 
 on:
   push:
-    branches: [master, dev]
+    branches: [main, dev]
     tags: ["v*"]
 
 permissions:
@@ -26,6 +26,6 @@ jobs:
       - run: docker login ghcr.io --username ${{ github.actor }} --password ${{ github.token }}
       - run: |
           version=${GITHUB_REF_NAME#v}
-          [ "$version" != master ] || version=latest
+          [ "$version" != main ] || version=latest
           docker build --tag "$image:$version" .
           docker push "$image:$version"

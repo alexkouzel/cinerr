@@ -5,7 +5,7 @@ on:
     tags: ["v*"]
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   test:
@@ -28,15 +28,3 @@ jobs:
           tags: |
             ${{ secrets.DOCKERHUB_USERNAME }}/cinerr:latest
             ${{ secrets.DOCKERHUB_USERNAME }}/cinerr:${{ env.VERSION }}
-
-  website:
-    needs: test
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: website/build.sh
-      - uses: peaceiris/actions-gh-pages@v4
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: site
-          force_orphan: true
